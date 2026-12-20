@@ -19,6 +19,7 @@ import {
 import { Navbar } from "@/components/shared/Navbar";
 import { AppLogo } from "@/components/shared/AppLogo";
 import { HeroProductPreview } from "@/components/marketing/HeroProductPreview";
+import { ProductDemoVideo } from "@/components/marketing/ProductDemoVideo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -386,7 +387,7 @@ export default function LandingPage() {
         </section>
 
         {/* TRUST & PRIVACY STRIP */}
-        <section className="mx-auto max-w-6xl px-4 py-18 sm:px-6">
+        <section className="mx-auto max-w-6xl px-4 pb-12 pt-16 sm:px-6">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {TRUST_BADGES.map((item) => {
               const Icon = item.icon;
@@ -410,9 +411,14 @@ export default function LandingPage() {
               );
             })}
           </div>
+        </section>
 
-          {/* Editorial Cobalt Dossier CTA */}
-          <div className="mt-14 overflow-hidden rounded-3xl border border-indigo-900/15 bg-indigo-950 px-6 py-12 text-center text-slate-50 shadow-sm dark:border-indigo-400/20 dark:bg-card dark:text-foreground sm:px-12">
+        {/* 40-SECOND PRODUCT DEMO VIDEO */}
+        <ProductDemoVideo />
+
+        {/* FINAL EDITORIAL COBALT DOSSIER CTA */}
+        <section className="mx-auto max-w-6xl px-4 pb-20 pt-2 sm:px-6">
+          <div className="overflow-hidden rounded-3xl border border-indigo-900/15 bg-indigo-950 px-6 py-12 text-center text-slate-50 shadow-sm dark:border-indigo-400/20 dark:bg-card dark:text-foreground sm:px-12">
             <h2 className="text-balance text-2xl font-bold tracking-tight sm:text-3xl">
               Ready to upgrade how you screen and apply?
             </h2>
@@ -475,6 +481,7 @@ export default function LandingPage() {
               <ul className="space-y-2 text-muted-foreground">
                 <li><Link href="#features" className="hover:text-foreground">Features</Link></li>
                 <li><Link href="#how-it-works" className="hover:text-foreground">How It Works</Link></li>
+                <li><Link href="#demo" className="hover:text-foreground">Demo Video</Link></li>
                 <li><Link href="/api/health" className="hover:text-foreground">System Health</Link></li>
               </ul>
             </div>

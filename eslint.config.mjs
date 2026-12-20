@@ -17,6 +17,7 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      "promo-video/**",
     ],
   },
   ...compat.extends("next/core-web-vitals", "next/typescript"),

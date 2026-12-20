@@ -6,6 +6,14 @@
 [![Google Gemini API](https://img.shields.io/badge/Google-Gemini_API-4285F4?style=for-the-badge&logo=google)](https://ai.google.dev/)
 [![Vercel Free Tier](https://img.shields.io/badge/Deploy-Vercel_Free_Tier-000000?style=for-the-badge&logo=vercel)](https://vercel.com/)
 
+## Product Demo
+
+[![HireLens ATS 40s Product Demo Preview](./docs/hirelens-ats-demo.gif)](https://hirelensats.vercel.app)
+
+> **Full HD 1080p Promo Video (with audio):** [Watch / Download `hirelens-ats-promo-bgm.mp4`](./promo-video/out/hirelens-ats-promo-bgm.mp4) · [SFX-Only Cut (`hirelens-ats-promo-sfx-only.mp4`)](./promo-video/out/hirelens-ats-promo-sfx-only.mp4)
+>
+> *GitHub inline video tip:* Drag and drop `promo-video/out/hirelens-ats-promo-bgm.mp4` directly into GitHub's README web editor to embed an inline `<video>` player.
+
 **HireLens ATS** is a production-ready, dual-mode **AI Resume Analyzer and Bulk Recruitment (ATS Shortlisting) SaaS** engineered to deploy **100% free on Vercel Hobby + Supabase Free Tier + Google Gemini API** (zero separate Python/FastAPI server).
 
 Whether you are a **job seeker** looking to optimize your resume with data-backed ATS audits and XYZ bullet rewrites, or a **recruiter** screening **50+ PDF/DOCX/ZIP resumes** against a Job Description, HireLens ATS turns unstructured resumes into ranked, explainable hiring decisions in seconds.
@@ -14,6 +22,7 @@ Whether you are a **job seeker** looking to optimize your resume with data-backe
 
 ## Table of Contents
 
+- [Product Demo](#product-demo)
 - [Live Demo & Key Modes](#live-demo--key-modes)
 - [Key Features](#key-features)
 - [System Architecture](#system-architecture)

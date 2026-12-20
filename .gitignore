@@ -42,3 +42,8 @@ next-env.d.ts
 
 # Supabase local temp
 supabase/.temp
+
+# Remotion promo video dependencies & cache
+promo-video/node_modules/
+.remotion/
+promo-video/.remotion/

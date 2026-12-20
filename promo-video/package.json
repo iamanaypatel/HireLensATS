@@ -1,0 +1,28 @@
+{
+  "name": "hirelens-ats-promo-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone Remotion 40-second product promo video for HireLens ATS",
+  "scripts": {
+    "studio": "remotion studio",
+    "capture": "node scripts/capture-pages.mjs",
+    "render:bgm": "remotion render src/index.ts HireLensPromoBGM out/hirelens-ats-promo-bgm.mp4 --codec=h264 --crf=20",
+    "render:sfx": "remotion render src/index.ts HireLensPromoSFX out/hirelens-ats-promo-sfx-only.mp4 --codec=h264 --crf=20",
+    "render:all": "npm run render:bgm && npm run render:sfx",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.340",
+    "lucide-react": "^0.511.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "4.0.340"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "puppeteer-core": "^24.9.0",
+    "typescript": "^5.8.0"
+  }
+}
