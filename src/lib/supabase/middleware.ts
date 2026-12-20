@@ -42,6 +42,10 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   const isRecruiterRoute = pathname === "/recruiter" || pathname.startsWith("/recruiter/");
   const isProtectedRoute = isCandidateRoute || isRecruiterRoute;
   const isAuthRoute = pathname === "/login" || pathname === "/signup";
+  // Public recovery flow: must remain accessible even after recovery OTP creates a session
+  // so users can complete Step 3 (setting a new password) without being redirected away.
+  const isForgotPasswordRoute =
+    pathname === "/forgot-password" || pathname.startsWith("/forgot-password/");
 
   const { url, anonKey, configured } = getPublicSupabaseEnv();
 
@@ -84,6 +88,10 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
         next: pathname,
       });
     }
+    return supabaseResponse;
+  }
+
+  if (isForgotPasswordRoute) {
     return supabaseResponse;
   }
 

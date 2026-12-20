@@ -3,10 +3,19 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import {
+  AlertCircle,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Loader2,
+  MailCheck,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { getDashboardPath, safeInternalRedirect } from "@/lib/utils";
 import type { UserRole } from "@/types/database";
+import { formatOtpAuthError } from "@/components/auth/auth-errors";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -37,6 +46,10 @@ export function LoginForm() {
   const [password, setPassword] = React.useState("");
   const [showPassword, setShowPassword] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
+  const [resendingOtp, setResendingOtp] = React.useState(false);
+  const [unconfirmedEmail, setUnconfirmedEmail] = React.useState<string | null>(
+    null
+  );
 
   const queryError = searchParams.get("error");
   const nextPath = searchParams.get("next");
@@ -47,18 +60,28 @@ export function LoginForm() {
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+    setUnconfirmedEmail(null);
     setLoading(true);
 
     try {
       const supabase = createClient();
+      const cleanedEmail = email.trim();
       const { data, error: signInError } =
         await supabase.auth.signInWithPassword({
-          email: email.trim(),
+          email: cleanedEmail,
           password,
         });
 
       if (signInError || !data.user) {
-        setError(signInError?.message ?? "Invalid email or password.");
+        const message = signInError?.message ?? "Invalid email or password.";
+        if (/email not confirmed/i.test(message)) {
+          setUnconfirmedEmail(cleanedEmail);
+          setError(
+            "Your email address is not verified yet. Request a 6-digit OTP code to activate your account."
+          );
+          return;
+        }
+        setError(message);
         return;
       }
 
@@ -93,6 +116,40 @@ export function LoginForm() {
     }
   }
 
+  async function handleVerifyWithOtp() {
+    if (!unconfirmedEmail) return;
+    setResendingOtp(true);
+    setError(null);
+
+    try {
+      const supabase = createClient();
+      const { error: resendError } = await supabase.auth.resend({
+        type: "signup",
+        email: unconfirmedEmail,
+      });
+
+      if (resendError) {
+        setError(formatOtpAuthError(resendError.message));
+        return;
+      }
+
+      toast.success("Verification code sent! Enter the 6-digit OTP.");
+      router.push(
+        `/signup?verify=1&email=${encodeURIComponent(unconfirmedEmail)}`
+      );
+    } catch (err) {
+      setError(
+        formatOtpAuthError(
+          err instanceof Error
+            ? err.message
+            : "Unable to send verification code. Please try again."
+        )
+      );
+    } finally {
+      setResendingOtp(false);
+    }
+  }
+
   return (
     <Card className="border-border shadow-[0_8px_30px_-14px_rgba(15,23,42,0.12)] dark:shadow-none">
       <CardHeader className="space-y-1">
@@ -108,10 +165,36 @@ export function LoginForm() {
         {error ? (
           <div
             role="alert"
-            className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs leading-relaxed text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
+            className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs leading-relaxed text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
           >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{error}</span>
+            <div className="flex items-start gap-2.5">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+            {unconfirmedEmail ? (
+              <div className="mt-3 pl-6">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={handleVerifyWithOtp}
+                  disabled={resendingOtp || loading}
+                  className="h-8 border-rose-300 bg-background text-xs text-foreground hover:bg-muted dark:border-rose-500/40"
+                >
+                  {resendingOtp ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      Sending OTP…
+                    </>
+                  ) : (
+                    <>
+                      <MailCheck className="h-3.5 w-3.5" />
+                      Verify with OTP
+                    </>
+                  )}
+                </Button>
+              </div>
+            ) : null}
           </div>
         ) : null}
 
@@ -126,14 +209,25 @@ export function LoginForm() {
               spellCheck={false}
               placeholder="you@company.com"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (unconfirmedEmail) setUnconfirmedEmail(null);
+              }}
               required
-              disabled={loading}
+              disabled={loading || resendingOtp}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="login-password">Password</Label>
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="login-password">Password</Label>
+              <Link
+                href="/forgot-password"
+                className="rounded-sm text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
+                Forgot password?
+              </Link>
+            </div>
             <div className="relative">
               <Input
                 id="login-password"
@@ -144,7 +238,7 @@ export function LoginForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                disabled={loading}
+                disabled={loading || resendingOtp}
                 className="pr-10"
               />
               <button
@@ -162,7 +256,12 @@ export function LoginForm() {
             </div>
           </div>
 
-          <Button type="submit" className="w-full" size="lg" disabled={loading}>
+          <Button
+            type="submit"
+            className="w-full"
+            size="lg"
+            disabled={loading || resendingOtp}
+          >
             {loading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
