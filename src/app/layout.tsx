@@ -3,17 +3,24 @@ import localFont from "next/font/local";
 import { Providers } from "@/components/shared/Providers";
 import "./globals.css";
 
+const inter = localFont({
+  src: "./fonts/Inter-Variable.woff2",
+  weight: "400 700",
+  variable: "--font-inter",
+  display: "swap",
+});
+
 const plusJakarta = localFont({
   src: "./fonts/PlusJakartaSans-Variable.woff2",
-  weight: "200 800",
-  variable: "--font-plus-jakarta",
+  weight: "500 800",
+  variable: "--font-jakarta",
   display: "swap",
 });
 
 const jetbrainsMono = localFont({
   src: "./fonts/JetBrainsMono-Variable.woff2",
-  weight: "100 800",
-  variable: "--font-jetbrains-mono",
+  weight: "400 600",
+  variable: "--font-jetbrains",
   display: "swap",
 });
 
@@ -42,7 +49,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}
+      className={`${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         <Providers>{children}</Providers>
