@@ -3,107 +3,72 @@ import {
   ArrowRight,
   Briefcase,
   CheckCircle2,
-  Database,
+  Cpu,
   EyeOff,
-  FileSearch,
-  Gauge,
-  Layers,
+  FileArchive,
+  KanbanSquare,
   Lock,
   ScanSearch,
   ShieldCheck,
   Sparkles,
+  Trash2,
   UploadCloud,
   UserCheck,
-  Zap,
+  Wand2,
 } from "lucide-react";
 import { Navbar } from "@/components/shared/Navbar";
 import { AppLogo } from "@/components/shared/AppLogo";
+import { HeroProductPreview } from "@/components/marketing/HeroProductPreview";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 
-const CANDIDATE_FEATURES = [
-  "Deep single-resume ATS audit with section formatting checks",
-  "Keyword & skill gap matrix against any target job description",
-  "AI bullet rewriter tuned for quantified, recruiter-ready impact",
-  "Role-specific interview prep questions built from resume gaps",
-];
-
-const RECRUITER_FEATURES = [
-  "Bulk upload 50+ PDF, DOCX, or ZIP resumes directly to private storage",
-  "Client-driven concurrent queue engineered for Vercel Hobby limits",
-  "Hybrid scoring combining deterministic rules & pgvector semantics",
-  "Auto-shortlist leaderboard, blind screening toggle & hiring pipeline",
-];
-
-const ARCHITECTURE_PILLARS = [
+const WORKFLOW_STEPS = [
   {
-    icon: Zap,
-    title: "100% Free-Tier Native",
-    description:
-      "Single Next.js App Router codebase deployed on Vercel Hobby with zero Python or FastAPI servers to maintain or bill.",
+    step: "01",
+    title: "Upload",
+    subtitle: "Direct browser-to-storage",
+    detail:
+      "Drop a single PDF/DOCX or unpack a 50+ resume .ZIP right in the browser with instant SHA-256 deduplication.",
+    icon: UploadCloud,
   },
   {
-    icon: Database,
-    title: "PostgreSQL + pgvector",
-    description:
-      "Normalized schema with 768-d HNSW cosine indexes, SHA-256 deduplication per job, and immutable pipeline event logs.",
+    step: "02",
+    title: "Analyze",
+    subtitle: "Hybrid AI + pgvector",
+    detail:
+      "Structured extraction, OCR fallback for scanned PDFs, weighted rules (40%), and semantic vector matching (60%).",
+    icon: Cpu,
+  },
+  {
+    step: "03",
+    title: "Shortlist",
+    subtitle: "Rank, compare & act",
+    detail:
+      "Auto-shortlist by cutoff or Top N, review blindly, compare finalists side by side, and move cards across Kanban.",
+    icon: KanbanSquare,
+  },
+];
+
+const TRUST_BADGES = [
+  {
+    icon: EyeOff,
+    label: "Zero Bias Toggle",
+    detail: "Mask names, emails, colleges & PDFs across every view",
   },
   {
     icon: Lock,
-    title: "Private Storage & Strict RLS",
-    description:
-      "Row-Level Security across every table plus owner-prefixed private buckets ensure candidates and recruiters never cross boundaries.",
+    label: "Private Encrypted Storage",
+    detail: "Owner-prefixed private buckets protected by strict RLS",
   },
   {
     icon: ShieldCheck,
-    title: "Verified RBAC Routing",
-    description:
-      "Middleware refreshes Supabase sessions on the edge and enforces hard separation between /candidate and /recruiter workspaces.",
-  },
-];
-
-const ROADMAP_PHASES = [
-  {
-    phase: "Phase 1",
-    title: "Foundation, Auth & Database",
-    status: "Complete",
-    active: true,
-    detail: "Next.js App Router, pgvector schema, RLS, RBAC auth, UI shells.",
+    label: "Prompt-Injection Shield",
+    detail: "Delimited untrusted data blocks & passive-data rules",
   },
   {
-    phase: "Phase 2",
-    title: "Document Ingestion & Storage",
-    status: "Next",
-    active: false,
-    detail: "Direct PDF/DOCX/ZIP uploads, SHA-256 dedupe, text extraction.",
-  },
-  {
-    phase: "Phase 3",
-    title: "Hybrid Scoring Engine",
-    status: "Planned",
-    active: false,
-    detail: "Rule-based weighting + Gemini embeddings & pgvector similarity.",
-  },
-  {
-    phase: "Phase 4",
-    title: "Candidate Audit Studio",
-    status: "Planned",
-    active: false,
-    detail: "Keyword gap reports, AI bullet rewriter & interview prep kit.",
-  },
-  {
-    phase: "Phase 5",
-    title: "Bulk Queue & Pipeline",
-    status: "Planned",
-    active: false,
-    detail: "Concurrent 50+ resume queue, blind mode & Kanban leaderboard.",
+    icon: Trash2,
+    label: "One-Click Data Deletion",
+    detail: "Permanently wipe binaries, parses, scores & audit logs",
   },
 ];
 
@@ -113,36 +78,39 @@ export default function LandingPage() {
       <Navbar />
 
       <main>
-        {/* Hero */}
-        <section className="relative overflow-hidden border-b border-border bg-white">
-          <div className="bg-subtle-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
-          <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 sm:pb-24 sm:pt-22">
+        {/* HERO SECTION */}
+        <section className="relative overflow-hidden border-b border-border bg-card">
+          <div className="bg-subtle-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_25%,transparent_75%)]" />
+          <div className="bg-hero-glow pointer-events-none absolute inset-0" />
+
+          <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 sm:pb-24 sm:pt-20">
             <div className="mx-auto max-w-3xl text-center">
-              <Badge variant="default" className="mb-5 px-3 py-1">
+              <Badge
+                variant="default"
+                className="mb-5 px-3 py-1 font-medium shadow-2xs"
+              >
                 <Sparkles className="h-3.5 w-3.5" />
-                Dual-Mode ATS Intelligence · Vercel Hobby Free Edition
+                Hybrid ATS · Built for Vercel Hobby &amp; Supabase Free Tier
               </Badge>
 
-              <h1 className="text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl lg:text-[56px] lg:leading-[1.08]">
-                Hire faster with{" "}
-                <span className="text-primary">hybrid ATS scoring</span>. Land
-                interviews with clarity.
+              <h1 className="text-4xl font-extrabold tracking-[-0.035em] text-foreground sm:text-5xl lg:text-[58px] lg:leading-[1.06]">
+                Screen 50+ resumes in seconds with{" "}
+                <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-500 bg-clip-text text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-indigo-300">
+                  hybrid AI + semantic matching
+                </span>
               </h1>
 
-              <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
-                A production-grade dual-mode platform connecting deep candidate
-                resume audits and high-volume recruiter shortlisting—running
-                100% serverlessly on Vercel, Supabase{" "}
-                <span className="font-mono text-[0.92em] text-slate-800">
-                  pgvector
-                </span>
-                , and Gemini.
+              <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+                One dual-mode hiring intelligence platform. Give candidates
+                actionable XYZ bullet rewrites and give recruiters blind,
+                defensible shortlisting without separate Python servers.
               </p>
 
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Button size="lg" asChild className="w-full sm:w-auto">
                   <Link href="/signup?role=recruiter">
-                    Start as Recruiter
+                    <Briefcase className="h-4 w-4" />
+                    Launch Recruiter Hub
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </Button>
@@ -153,320 +121,364 @@ export default function LandingPage() {
                   className="w-full sm:w-auto"
                 >
                   <Link href="/signup?role=candidate">
-                    Audit My Resume
+                    <UserCheck className="h-4 w-4 text-emerald-500" />
+                    Try as Candidate
                   </Link>
                 </Button>
               </div>
-
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                  Zero separate Python backend
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                  50+ bulk resume queue ready
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                  Strict Supabase RLS isolation
-                </span>
-              </div>
             </div>
 
-            {/* Preview Score Strip */}
-            <div className="mx-auto mt-14 max-w-4xl rounded-2xl border border-slate-200 bg-slate-50/90 p-3 shadow-[0_12px_36px_-16px_rgb(15_23_42/0.16)] sm:p-4">
-              <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-primary">
-                      <Gauge className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900">
-                        Hybrid Scoring Preview
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        Weighted rubric (40/30/20/10) + 768-d cosine similarity
-                      </p>
-                    </div>
-                  </div>
-                  <Badge variant="outline" className="font-mono text-[11px]">
-                    cutoff ≥ 75 → auto-shortlist
-                  </Badge>
-                </div>
-
-                <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-emerald-800">
-                        Strong Match
-                      </span>
-                      <Badge variant="success">Shortlisted</Badge>
-                    </div>
-                    <p className="mt-2 text-2xl font-semibold tabular-nums text-emerald-700">
-                      88.4
-                      <span className="ml-1 text-xs font-normal text-emerald-600">
-                        / 100
-                      </span>
-                    </p>
-                    <p className="mt-1 text-xs text-emerald-700/80">
-                      9/10 must-have skills · 91% semantic fit
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-amber-800">
-                        Partial Match
-                      </span>
-                      <Badge variant="warning">Review</Badge>
-                    </div>
-                    <p className="mt-2 text-2xl font-semibold tabular-nums text-amber-700">
-                      64.0
-                      <span className="ml-1 text-xs font-normal text-amber-600">
-                        / 100
-                      </span>
-                    </p>
-                    <p className="mt-1 text-xs text-amber-700/80">
-                      6/10 must-have skills · 72% semantic fit
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl border border-rose-200 bg-rose-50/60 p-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-rose-800">
-                        Low Match
-                      </span>
-                      <Badge variant="destructive">Gap Flag</Badge>
-                    </div>
-                    <p className="mt-2 text-2xl font-semibold tabular-nums text-rose-700">
-                      41.2
-                      <span className="ml-1 text-xs font-normal text-rose-600">
-                        / 100
-                      </span>
-                    </p>
-                    <p className="mt-1 text-xs text-rose-700/80">
-                      3/10 must-have skills · Missing core stack
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            {/* Interactive Live-Style Product Preview */}
+            <HeroProductPreview />
           </div>
         </section>
 
-        {/* Dual-Mode Value Props */}
+        {/* BENTO GRID FEATURE SHOWCASE */}
         <section
-          id="dual-mode"
-          className="mx-auto max-w-6xl px-4 py-18 sm:px-6 sm:py-22"
+          id="features"
+          className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24"
         >
           <div className="max-w-2xl">
-            <Badge variant="secondary" className="mb-3">
-              Dual-Mode Architecture
+            <Badge variant="secondary" className="mb-3 font-mono text-[11px]">
+              Feature Architecture
             </Badge>
-            <h2 className="text-3xl font-semibold tracking-tight text-slate-950">
-              One platform, two precision workspaces
+            <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              Crafted for high-signal hiring &amp; career clarity
             </h2>
-            <p className="mt-3 text-slate-600">
-              Role-isolated dashboards ensure candidates polish their narrative
-              while recruiting teams evaluate dozens of resumes consistently and
-              without bias.
+            <p className="mt-3 text-muted-foreground">
+              Every module runs serverlessly inside Next.js App Router, paired
+              with PostgreSQL{" "}
+              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
+                pgvector
+              </code>{" "}
+              and zero-bloat client orchestration.
             </p>
           </div>
 
-          <div className="mt-10 grid gap-6 lg:grid-cols-2">
-            <Card className="flex flex-col border-slate-200 bg-white">
-              <CardHeader>
-                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700">
-                  <UserCheck className="h-5 w-5" />
+          <div className="mt-10 grid gap-4 md:grid-cols-6">
+            {/* Bento 1: Bulk 50+ Resume Engine (wide) */}
+            <div className="md:col-span-4 rounded-2xl border border-border bg-card p-6 transition-all hover:border-indigo-300/70 dark:hover:border-indigo-500/35">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-200/80 bg-indigo-50 text-primary dark:border-indigo-500/25 dark:bg-indigo-500/15 dark:text-indigo-300">
+                  <FileArchive className="h-5 w-5" />
                 </div>
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-xl">Candidate Mode</CardTitle>
-                  <Badge variant="success">Individual</Badge>
-                </div>
-                <CardDescription>
-                  Beat ATS filters before you hit apply with structured audits,
-                  rewrites, and targeted preparation.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-1 flex-col justify-between gap-6">
-                <ul className="space-y-3">
-                  {CANDIDATE_FEATURES.map((feat) => (
-                    <li
-                      key={feat}
-                      className="flex items-start gap-2.5 text-sm text-slate-700"
-                    >
-                      <FileSearch className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Button variant="outline" asChild className="w-fit">
-                  <Link href="/signup?role=candidate">
-                    Create candidate account
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-
-            <Card className="flex flex-col border-indigo-200/80 bg-white shadow-[0_2px_12px_-4px_rgb(67_56_202/0.12)]">
-              <CardHeader>
-                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 text-primary">
-                  <Briefcase className="h-5 w-5" />
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-xl">Recruiter Mode</CardTitle>
-                  <Badge variant="default">Hiring Teams</Badge>
-                </div>
-                <CardDescription>
-                  Process 50+ applicant resumes directly to Supabase Storage,
-                  rank with custom weights, and shortlist transparently.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-1 flex-col justify-between gap-6">
-                <ul className="space-y-3">
-                  {RECRUITER_FEATURES.map((feat) => (
-                    <li
-                      key={feat}
-                      className="flex items-start gap-2.5 text-sm text-slate-700"
-                    >
-                      <UploadCloud className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Button asChild className="w-fit">
-                  <Link href="/signup?role=recruiter">
-                    Create recruiter workspace
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-        </section>
-
-        {/* Architecture Pillars */}
-        <section
-          id="architecture"
-          className="border-y border-border bg-white py-18 sm:py-22"
-        >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-              <div className="max-w-2xl">
-                <Badge variant="secondary" className="mb-3">
-                  Engineering Foundation
+                <Badge variant="outline" className="font-mono text-[10px]">
+                  3x concurrent queue
                 </Badge>
-                <h2 className="text-3xl font-semibold tracking-tight text-slate-950">
-                  Built for Vercel Hobby constraints from day one
-                </h2>
               </div>
-              <div className="inline-flex items-center gap-2 text-xs font-medium text-slate-500">
-                <EyeOff className="h-4 w-4 text-primary" />
-                Blind screening &amp; audit trail ready in schema
+              <h3 className="mt-4 text-lg font-semibold tracking-tight text-foreground">
+                Bulk 50+ Resume Engine
+              </h3>
+              <p className="mt-1.5 max-w-xl text-sm text-muted-foreground">
+                Drop PDFs, DOCXs, or a single{" "}
+                <code className="font-mono text-xs text-foreground">.ZIP</code>{" "}
+                archive. Files unpack in
+                the browser, deduplicate via SHA-256, and stream directly to
+                private Supabase Storage—bypassing serverless payload limits.
+              </p>
+              <div className="mt-5 grid gap-2 sm:grid-cols-3">
+                {[
+                  { label: "Queued", pct: "100%", color: "bg-slate-300 dark:bg-zinc-600", count: "50 files" },
+                  { label: "Parsing / Scoring", pct: "68%", color: "bg-amber-500", count: "3 active" },
+                  { label: "Completed", pct: "94%", color: "bg-emerald-500", count: "47 done" },
+                ].map((q) => (
+                  <div
+                    key={q.label}
+                    className="rounded-xl border border-border bg-muted/40 p-3"
+                  >
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="font-medium text-foreground">{q.label}</span>
+                      <span className="font-mono text-muted-foreground">{q.count}</span>
+                    </div>
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-border">
+                      <div className={`h-full rounded-full ${q.color}`} style={{ width: q.pct }} />
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {ARCHITECTURE_PILLARS.map((pillar) => {
-                const Icon = pillar.icon;
+            {/* Bento 2: Hybrid ATS Scoring (tall/narrow) */}
+            <div className="md:col-span-2 rounded-2xl border border-border bg-card p-6 transition-all hover:border-indigo-300/70 dark:hover:border-indigo-500/35">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-200/80 bg-emerald-50 text-emerald-600 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300">
+                <Cpu className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 text-lg font-semibold tracking-tight text-foreground">
+                Hybrid ATS Scoring
+              </h3>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                Predictable rule-based precision combined with deep semantic AI
+                understanding.
+              </p>
+              <div className="mt-5 space-y-2.5 rounded-xl border border-border bg-muted/40 p-3.5 font-mono text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Deterministic Rules</span>
+                  <span className="font-bold text-foreground">40%</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">AI Rubric + pgvector</span>
+                  <span className="font-bold text-primary">60%</span>
+                </div>
+                <div className="border-t border-border pt-2 flex items-center justify-between text-[11px]">
+                  <span className="text-emerald-600 dark:text-emerald-400">Custom weights</span>
+                  <span className="text-muted-foreground">sum = 100%</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Bento 3: Blind Screening */}
+            <div
+              id="for-recruiters"
+              className="md:col-span-2 rounded-2xl border border-border bg-card p-6 transition-all hover:border-indigo-300/70 dark:hover:border-indigo-500/35"
+            >
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-200/80 bg-amber-50 text-amber-600 dark:border-amber-500/25 dark:bg-amber-500/15 dark:text-amber-300">
+                <EyeOff className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 text-lg font-semibold tracking-tight text-foreground">
+                Blind Screening Mode
+              </h3>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                One click anonymizes names, emails, colleges, and PDF previews
+                across Leaderboard, Kanban, Compare, and CSV export.
+              </p>
+              <div className="mt-4 rounded-xl border border-amber-300/60 bg-amber-50/70 p-3 text-xs dark:border-amber-500/30 dark:bg-amber-500/10">
+                <p className="text-[10px] font-mono uppercase text-amber-700 dark:text-amber-300">
+                  Anonymized View
+                </p>
+                <p className="mt-1 font-semibold text-foreground">
+                  Candidate #04 · Score 88
+                </p>
+                <p className="text-[11px] text-muted-foreground">
+                  React · Next.js · PostgreSQL · 5.0 yrs
+                </p>
+              </div>
+            </div>
+
+            {/* Bento 4: AI Resume Studio */}
+            <div
+              id="for-candidates"
+              className="md:col-span-2 rounded-2xl border border-border bg-card p-6 transition-all hover:border-indigo-300/70 dark:hover:border-indigo-500/35"
+            >
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-violet-200/80 bg-violet-50 text-violet-600 dark:border-violet-500/25 dark:bg-violet-500/15 dark:text-violet-300">
+                <Wand2 className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 text-lg font-semibold tracking-tight text-foreground">
+                AI Resume Studio
+              </h3>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                Radar breakdowns, XYZ bullet rewrites with anti-hallucination{" "}
+                <code className="font-mono text-xs text-foreground">[X%]</code>{" "}
+                placeholders, interview prep, and A4 PDF export.
+              </p>
+              <div className="mt-4 space-y-1.5 text-[11px]">
+                <div className="rounded-lg border border-rose-200/80 bg-rose-50/60 px-2.5 py-1.5 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300">
+                  − Worked on backend APIs
+                </div>
+                <div className="rounded-lg border border-emerald-200/80 bg-emerald-50/60 px-2.5 py-1.5 text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300">
+                  + Cut API latency by <span className="font-mono font-bold">[X%]</span> via Redis caching
+                </div>
+              </div>
+            </div>
+
+            {/* Bento 5: Kanban & Auto-Shortlist */}
+            <div className="md:col-span-2 rounded-2xl border border-border bg-card p-6 transition-all hover:border-indigo-300/70 dark:hover:border-indigo-500/35">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-200/80 bg-indigo-50 text-primary dark:border-indigo-500/25 dark:bg-indigo-500/15 dark:text-indigo-300">
+                <KanbanSquare className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 text-lg font-semibold tracking-tight text-foreground">
+                Kanban &amp; Auto-Shortlist
+              </h3>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                Shortlist Top N or{" "}
+                <code className="font-mono text-xs text-foreground">
+                  score ≥ cutoff
+                </code>{" "}
+                in one click, compare 2–3
+                finalists side by side, and drag cards with full audit logs.
+              </p>
+              <div className="mt-4 flex items-center gap-1.5">
+                {["New (18)", "Short (12)", "Int (5)", "Hired (2)"].map((col, idx) => (
+                  <span
+                    key={col}
+                    className={
+                      idx === 1
+                        ? "rounded-md border border-emerald-300 bg-emerald-50 px-2 py-1 font-mono text-[10px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+                        : "rounded-md border border-border bg-muted px-2 py-1 font-mono text-[10px] text-muted-foreground"
+                    }
+                  >
+                    {col}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 3-STEP WORKFLOW STRIP */}
+        <section
+          id="how-it-works"
+          className="border-y border-border bg-card py-20"
+        >
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="text-center max-w-2xl mx-auto">
+              <Badge variant="default" className="mb-3 font-mono text-[11px]">
+                3-Step Workflow
+              </Badge>
+              <h2 className="text-3xl font-bold tracking-tight text-foreground">
+                From raw inbox to interview shortlist
+              </h2>
+            </div>
+
+            <div className="relative mt-12 grid gap-6 md:grid-cols-3">
+              {/* Connector line on desktop */}
+              <div className="pointer-events-none absolute left-[16.6%] right-[16.6%] top-9 hidden h-px bg-gradient-to-r from-border via-indigo-400/60 to-border md:block" />
+
+              {WORKFLOW_STEPS.map((s) => {
+                const Icon = s.icon;
                 return (
-                  <Card key={pillar.title} className="bg-slate-50/60">
-                    <CardHeader className="pb-3">
-                      <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg border border-indigo-100 bg-white text-primary shadow-2xs">
-                        <Icon className="h-4 w-4" />
-                      </div>
-                      <CardTitle className="text-[15px]">
-                        {pillar.title}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-sm leading-relaxed text-slate-600">
-                        {pillar.description}
-                      </p>
-                    </CardContent>
-                  </Card>
+                  <div
+                    key={s.step}
+                    className="relative flex flex-col items-center rounded-2xl border border-border bg-background/70 p-6 text-center"
+                  >
+                    <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-2xl border border-indigo-200/80 bg-card text-primary shadow-sm dark:border-indigo-500/30">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <span className="mt-4 font-mono text-[11px] font-bold uppercase tracking-widest text-primary">
+                      Step {s.step}
+                    </span>
+                    <h3 className="mt-1 text-lg font-semibold text-foreground">
+                      {s.title}
+                    </h3>
+                    <p className="text-xs font-medium text-muted-foreground">
+                      {s.subtitle}
+                    </p>
+                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                      {s.detail}
+                    </p>
+                  </div>
                 );
               })}
             </div>
           </div>
         </section>
 
-        {/* Delivery Roadmap */}
-        <section
-          id="roadmap"
-          className="mx-auto max-w-6xl px-4 py-18 sm:px-6 sm:py-22"
-        >
-          <div className="max-w-2xl">
-            <Badge variant="default" className="mb-3">
-              <Layers className="h-3.5 w-3.5" />
-              Modular Build Roadmap
-            </Badge>
-            <h2 className="text-3xl font-semibold tracking-tight text-slate-950">
-              Phase 1 shipped — clean seams for Phases 2–5
-            </h2>
-            <p className="mt-3 text-slate-600">
-              Parsing, embedding generation, hybrid scoring, and bulk queues
-              slot cleanly into the database schema and workspace routes already
-              established here.
-            </p>
+        {/* TRUST & PRIVACY STRIP */}
+        <section className="mx-auto max-w-6xl px-4 py-18 sm:px-6">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {TRUST_BADGES.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.label}
+                  className="flex items-start gap-3 rounded-2xl border border-border bg-card p-5"
+                >
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">
+                      {item.label}
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                      {item.detail}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
-          <div className="mt-8 grid gap-4 md:grid-cols-5">
-            {ROADMAP_PHASES.map((item) => (
-              <div
-                key={item.phase}
-                className={
-                  item.active
-                    ? "rounded-xl border border-indigo-300 bg-indigo-50/70 p-4"
-                    : "rounded-xl border border-border bg-white p-4"
-                }
+          {/* CTA Banner */}
+          <div className="mt-14 overflow-hidden rounded-3xl border border-indigo-500/20 bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 px-6 py-12 text-center text-white shadow-xl shadow-indigo-900/20 sm:px-12">
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Ready to upgrade how you screen and apply?
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm text-indigo-100/90 sm:text-base">
+              Launch free on Vercel Hobby + Supabase Free Tier. No credit card,
+              no Python servers, zero setup friction.
+            </p>
+            <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Button
+                size="lg"
+                variant="secondary"
+                asChild
+                className="bg-white text-indigo-950 hover:bg-indigo-50 w-full sm:w-auto"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold text-slate-500">
-                    {item.phase}
-                  </span>
-                  <Badge variant={item.active ? "success" : "secondary"}>
-                    {item.status}
-                  </Badge>
-                </div>
-                <p className="mt-3 text-sm font-semibold text-slate-900">
-                  {item.title}
-                </p>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                  {item.detail}
-                </p>
-              </div>
-            ))}
+                <Link href="/signup?role=recruiter">
+                  Start Free as Recruiter
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                asChild
+                className="border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white w-full sm:w-auto"
+              >
+                <Link href="/signup?role=candidate">Audit My Resume</Link>
+              </Button>
+            </div>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-indigo-100/80">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                50+ batch uploads
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Blind Screening built-in
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Printable A4 PDF audits
+              </span>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-border bg-white">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6">
-          <div className="space-y-1">
-            <AppLogo href="/" size="sm" />
-            <p className="text-xs text-slate-500">
-              Phase 1 Foundation · Next.js App Router, Supabase pgvector &amp;
-              Gemini API
-            </p>
+      {/* CLEAN MULTI-COLUMN FOOTER */}
+      <footer className="border-t border-border bg-card">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="space-y-3">
+              <AppLogo href="/" size="sm" />
+              <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
+                Dual-mode AI Resume Analyzer &amp; Bulk Recruitment Platform
+                engineered for Vercel Hobby, Supabase pgvector &amp; Gemini API.
+              </p>
+            </div>
+            <div className="space-y-2.5 text-xs">
+              <p className="font-semibold text-foreground">Product</p>
+              <ul className="space-y-2 text-muted-foreground">
+                <li><Link href="#features" className="hover:text-foreground">Features</Link></li>
+                <li><Link href="#how-it-works" className="hover:text-foreground">How It Works</Link></li>
+                <li><Link href="/api/health" className="hover:text-foreground">System Health</Link></li>
+              </ul>
+            </div>
+            <div className="space-y-2.5 text-xs">
+              <p className="font-semibold text-foreground">Workspaces</p>
+              <ul className="space-y-2 text-muted-foreground">
+                <li><Link href="/signup?role=recruiter" className="hover:text-foreground">Recruiter Hub</Link></li>
+                <li><Link href="/signup?role=candidate" className="hover:text-foreground">Candidate Studio</Link></li>
+                <li><Link href="/login" className="hover:text-foreground">Sign In</Link></li>
+              </ul>
+            </div>
+            <div className="space-y-2.5 text-xs">
+              <p className="font-semibold text-foreground">Security &amp; Stack</p>
+              <ul className="space-y-2 text-muted-foreground">
+                <li>Supabase RLS &amp; Private Buckets</li>
+                <li>Prompt-Injection Defense</li>
+                <li>One-Click Resume Deletion</li>
+              </ul>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-600">
-            <Link href="/login" className="hover:text-slate-900">
-              Sign in
-            </Link>
-            <Link href="/signup" className="hover:text-slate-900">
-              Create account
-            </Link>
-            <Link
-              href="/api/health"
-              className="inline-flex items-center gap-1 hover:text-slate-900"
-            >
-              <ScanSearch className="h-3.5 w-3.5" />
-              Health API
-            </Link>
+
+          <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center">
+            <p>© {new Date().getFullYear()} HireLens ATS. Built with Next.js App Router.</p>
+            <p className="inline-flex items-center gap-1.5 font-mono text-[11px]">
+              <ScanSearch className="h-3.5 w-3.5 text-primary" />
+              Vercel Hobby · 100% Free Edition
+            </p>
           </div>
         </div>
       </footer>

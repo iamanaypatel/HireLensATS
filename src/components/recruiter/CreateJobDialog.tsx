@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { AlertCircle, Loader2, Plus, X } from "lucide-react";
+import { AlertCircle, Loader2, Plus, Sparkles, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { Job } from "@/types/database";
+import type { GeneratedJd } from "@/types/recruiter";
 import {
   WeightSliders,
   type WeightValues,
@@ -56,6 +57,10 @@ export function CreateJobDialog({
   const [minYears, setMinYears] = React.useState("2");
   const [educationReq, setEducationReq] = React.useState("");
   const [weights, setWeights] = React.useState<WeightValues>(DEFAULT_WEIGHTS);
+  const [experienceLevel, setExperienceLevel] = React.useState("Mid-level");
+  const [roughKeywords, setRoughKeywords] = React.useState("");
+  const [generatingJd, setGeneratingJd] = React.useState(false);
+  const [aiNotice, setAiNotice] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -94,7 +99,65 @@ export function CreateJobDialog({
     setMinYears("2");
     setEducationReq("");
     setWeights(DEFAULT_WEIGHTS);
+    setExperienceLevel("Mid-level");
+    setRoughKeywords("");
+    setAiNotice(null);
     setError(null);
+  }
+
+  async function handleGenerateJdWithAi() {
+    setError(null);
+    setAiNotice(null);
+
+    if (!title.trim()) {
+      setError("Enter a job title first before generating with AI.");
+      return;
+    }
+
+    setGeneratingJd(true);
+    try {
+      const res = await fetch("/api/jobs/generate-jd", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: title.trim(),
+          experience_level: experienceLevel,
+          rough_keywords: roughKeywords.trim() || undefined,
+        }),
+      });
+
+      const payload = (await res.json().catch(() => null)) as
+        | (GeneratedJd & { error?: string })
+        | null;
+
+      if (!res.ok || !payload?.description) {
+        throw new Error(
+          payload?.error ?? "Unable to generate job description."
+        );
+      }
+
+      setDescription(payload.description);
+      setMustHaveSkills(payload.must_have_skills);
+      setNiceToHaveSkills(payload.nice_to_have_skills);
+      setMinYears(String(payload.min_experience_years));
+      setEducationReq(payload.education_requirement);
+      setWeights((prev) => ({
+        ...prev,
+        weight_skills: payload.recommended_weights.skills,
+        weight_experience: payload.recommended_weights.experience,
+        weight_projects: payload.recommended_weights.projects,
+        weight_education: payload.recommended_weights.education,
+      }));
+      setAiNotice(
+        "AI populated description, skills, requirements & recommended weights. Review before saving."
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to generate JD with AI."
+      );
+    } finally {
+      setGeneratingJd(false);
+    }
   }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -193,7 +256,7 @@ export function CreateJobDialog({
         </DialogHeader>
 
         {error ? (
-          <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-700">
+          <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -208,8 +271,64 @@ export function CreateJobDialog({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
-              disabled={loading}
+              disabled={loading || generatingJd}
             />
+          </div>
+
+          {/* AI JD Builder */}
+          <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/50 p-3.5 space-y-3 dark:border-indigo-500/25 dark:bg-indigo-500/10">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-900 dark:text-indigo-200">
+                <Sparkles className="h-3.5 w-3.5 text-primary" />
+                AI JD Builder
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="default"
+                disabled={loading || generatingJd || !title.trim()}
+                onClick={() => void handleGenerateJdWithAi()}
+              >
+                {generatingJd ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Generating JD...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Generate JD with AI
+                  </>
+                )}
+              </Button>
+            </div>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <select
+                aria-label="Experience level"
+                value={experienceLevel}
+                onChange={(e) => setExperienceLevel(e.target.value)}
+                disabled={loading || generatingJd}
+                className="h-9 rounded-lg border border-indigo-200 bg-card px-2.5 text-xs text-foreground focus:border-primary focus:outline-none dark:border-indigo-500/30"
+              >
+                <option value="Intern / Fresher">Intern / Fresher</option>
+                <option value="Junior (1-2 yrs)">Junior (1–2 yrs)</option>
+                <option value="Mid-level">Mid-level (2–4 yrs)</option>
+                <option value="Senior (4-7 yrs)">Senior (4–7 yrs)</option>
+                <option value="Staff / Lead (7+ yrs)">Staff / Lead (7+ yrs)</option>
+              </select>
+              <Input
+                placeholder="Optional keywords (e.g. Next.js, Postgres, AWS)"
+                value={roughKeywords}
+                onChange={(e) => setRoughKeywords(e.target.value)}
+                disabled={loading || generatingJd}
+                className="h-9 text-xs"
+              />
+            </div>
+            {aiNotice ? (
+              <p className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                {aiNotice}
+              </p>
+            ) : null}
           </div>
 
           <div className="space-y-1.5">
@@ -266,7 +385,7 @@ export function CreateJobDialog({
                         onClick={() =>
                           setMustHaveSkills((p) => p.filter((s) => s !== skill))
                         }
-                        className="ml-1 rounded-full p-0.5 hover:bg-indigo-200/70 cursor-pointer"
+                        className="ml-1 rounded-full p-0.5 hover:bg-indigo-200/70 dark:hover:bg-indigo-500/30 cursor-pointer"
                         aria-label={`Remove ${skill}`}
                       >
                         <X className="h-3 w-3" />
@@ -320,7 +439,7 @@ export function CreateJobDialog({
                             p.filter((s) => s !== skill)
                           )
                         }
-                        className="ml-1 rounded-full p-0.5 hover:bg-slate-300/70 cursor-pointer"
+                        className="ml-1 rounded-full p-0.5 hover:bg-slate-300/70 dark:hover:bg-white/15 cursor-pointer"
                         aria-label={`Remove ${skill}`}
                       >
                         <X className="h-3 w-3" />

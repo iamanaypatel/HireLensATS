@@ -110,27 +110,27 @@ export function ParsedResumeView({
 
         <CardContent className="space-y-4">
           {/* Contact Details */}
-          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
             {parsed.email ? (
               <span className="inline-flex items-center gap-1.5">
-                <Mail className="h-3.5 w-3.5 text-slate-400" />
+                <Mail className="h-3.5 w-3.5 text-muted-foreground/80" />
                 {parsed.email}
               </span>
             ) : null}
             {parsed.phone ? (
               <span className="inline-flex items-center gap-1.5">
-                <Phone className="h-3.5 w-3.5 text-slate-400" />
+                <Phone className="h-3.5 w-3.5 text-muted-foreground/80" />
                 {parsed.phone}
               </span>
             ) : null}
             {parsed.location ? (
               <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                <MapPin className="h-3.5 w-3.5 text-muted-foreground/80" />
                 {parsed.location}
               </span>
             ) : null}
             {parsed.total_experience_years !== null ? (
-              <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
+              <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
                 <Briefcase className="h-3.5 w-3.5 text-primary" />
                 {parsed.total_experience_years}{" "}
                 {parsed.total_experience_years === 1 ? "year" : "years"} exp.
@@ -145,7 +145,7 @@ export function ParsedResumeView({
                   href={linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-md border border-border bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/60 px-2.5 py-1 text-xs font-medium text-foreground/85 hover:bg-muted transition-colors"
                 >
                   LinkedIn <ExternalLink className="h-3 w-3" />
                 </a>
@@ -155,7 +155,7 @@ export function ParsedResumeView({
                   href={githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-md border border-border bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/60 px-2.5 py-1 text-xs font-medium text-foreground/85 hover:bg-muted transition-colors"
                 >
                   GitHub <ExternalLink className="h-3 w-3" />
                 </a>
@@ -165,7 +165,7 @@ export function ParsedResumeView({
                   href={portfolioUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-md border border-border bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/60 px-2.5 py-1 text-xs font-medium text-foreground/85 hover:bg-muted transition-colors"
                 >
                   <Globe className="h-3 w-3" />
                   Portfolio <ExternalLink className="h-3 w-3" />
@@ -175,7 +175,7 @@ export function ParsedResumeView({
           ) : null}
 
           {parsed.summary ? (
-            <p className="rounded-lg border border-slate-100 bg-slate-50/80 p-3.5 text-sm leading-relaxed text-slate-700">
+            <p className="rounded-lg border border-border bg-muted/45 p-3.5 text-sm leading-relaxed text-foreground/85">
               {parsed.summary}
             </p>
           ) : null}
@@ -184,15 +184,15 @@ export function ParsedResumeView({
 
       {/* Formatting Warnings */}
       {parsed.formatting_warnings.length > 0 ? (
-        <div className="rounded-xl border border-amber-200 bg-amber-50/75 p-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-amber-900">
-            <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
+        <div className="rounded-xl border border-amber-200 bg-amber-50/75 p-4 dark:border-amber-500/30 dark:bg-amber-500/10">
+          <div className="flex items-center gap-2 text-sm font-semibold text-amber-900 dark:text-amber-200">
+            <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
             Formatting &amp; Extraction Warnings ({parsed.formatting_warnings.length})
           </div>
-          <ul className="mt-2 space-y-1 text-xs text-amber-800">
+          <ul className="mt-2 space-y-1 text-xs text-amber-800 dark:text-amber-300/90">
             {parsed.formatting_warnings.map((warning) => (
               <li key={warning} className="flex items-start gap-2">
-                <span className="mt-1.5 h-1 w-1 rounded-full bg-amber-600 shrink-0" />
+                <span className="mt-1.5 h-1 w-1 rounded-full bg-amber-500 shrink-0" />
                 <span>{warning}</span>
               </li>
             ))}
@@ -210,7 +210,7 @@ export function ParsedResumeView({
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Hard &amp; Technical Skills ({parsed.hard_skills.length})
             </p>
             {parsed.hard_skills.length > 0 ? (
@@ -222,13 +222,13 @@ export function ParsedResumeView({
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-slate-400">No hard skills extracted.</p>
+              <p className="text-xs text-muted-foreground">No hard skills extracted.</p>
             )}
           </div>
 
           {parsed.soft_skills.length > 0 ? (
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Soft Skills ({parsed.soft_skills.length})
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -253,7 +253,7 @@ export function ParsedResumeView({
         </CardHeader>
         <CardContent>
           {parsed.experience.length === 0 ? (
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-muted-foreground">
               No structured experience entries found.
             </p>
           ) : (
@@ -261,20 +261,20 @@ export function ParsedResumeView({
               {parsed.experience.map((exp, idx) => (
                 <div
                   key={`${exp.company ?? "co"}-${exp.role ?? "role"}-${idx}`}
-                  className="relative border-l-2 border-indigo-100 pl-4"
+                  className="relative border-l-2 border-indigo-200/80 dark:border-indigo-500/30 pl-4"
                 >
                   <span className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full bg-primary" />
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="text-sm font-semibold text-foreground">
                       {exp.role || "Role unspecified"}
                       {exp.company ? (
-                        <span className="font-normal text-slate-600">
+                        <span className="font-normal text-muted-foreground">
                           {" "}
                           · {exp.company}
                         </span>
                       ) : null}
                     </p>
-                    <span className="font-mono text-[11px] text-slate-500">
+                    <span className="font-mono text-[11px] text-muted-foreground">
                       {exp.start_date || "?"} – {exp.end_date || "Present"}
                       {exp.duration_months !== null
                         ? ` (${exp.duration_months} mo)`
@@ -282,10 +282,10 @@ export function ParsedResumeView({
                     </span>
                   </div>
                   {exp.highlights.length > 0 ? (
-                    <ul className="mt-2 space-y-1 text-xs leading-relaxed text-slate-600">
+                    <ul className="mt-2 space-y-1 text-xs leading-relaxed text-muted-foreground">
                       {exp.highlights.map((bullet, bIdx) => (
                         <li key={bIdx} className="flex items-start gap-2">
-                          <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-slate-400" />
+                          <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-muted-foreground/60" />
                           <span>{bullet}</span>
                         </li>
                       ))}
@@ -308,7 +308,7 @@ export function ParsedResumeView({
         </CardHeader>
         <CardContent>
           {parsed.education.length === 0 ? (
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-muted-foreground">
               No education entries found.
             </p>
           ) : (
@@ -316,19 +316,19 @@ export function ParsedResumeView({
               {parsed.education.map((edu, idx) => (
                 <div
                   key={`${edu.institution ?? "edu"}-${idx}`}
-                  className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/70 p-3"
+                  className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-border bg-muted/45 p-3"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="text-sm font-semibold text-foreground">
                       {edu.degree || "Degree"}
                       {edu.field ? ` in ${edu.field}` : ""}
                     </p>
-                    <p className="text-xs text-slate-600">
+                    <p className="text-xs text-muted-foreground">
                       {edu.institution || "Institution unspecified"}
                       {edu.grade ? ` · ${edu.grade}` : ""}
                     </p>
                   </div>
-                  <span className="font-mono text-[11px] text-slate-500">
+                  <span className="font-mono text-[11px] text-muted-foreground">
                     {edu.start_year || ""}
                     {edu.start_year && edu.end_year ? " – " : ""}
                     {edu.end_year || ""}
@@ -358,7 +358,7 @@ export function ParsedResumeView({
                   className="rounded-lg border border-border p-3.5 space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="text-sm font-semibold text-foreground">
                       {proj.title || "Untitled Project"}
                     </p>
                     {projUrl ? (
@@ -373,7 +373,7 @@ export function ParsedResumeView({
                     ) : null}
                   </div>
                   {proj.description ? (
-                    <p className="text-xs leading-relaxed text-slate-600">
+                    <p className="text-xs leading-relaxed text-muted-foreground">
                       {proj.description}
                     </p>
                   ) : null}
@@ -387,10 +387,10 @@ export function ParsedResumeView({
                     </div>
                   ) : null}
                   {proj.highlights.length > 0 ? (
-                    <ul className="space-y-1 text-xs text-slate-600">
+                    <ul className="space-y-1 text-xs text-muted-foreground">
                       {proj.highlights.map((h, hIdx) => (
                         <li key={hIdx} className="flex items-start gap-2">
-                          <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-slate-400" />
+                          <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-muted-foreground/60" />
                           <span>{h}</span>
                         </li>
                       ))}

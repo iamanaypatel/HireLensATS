@@ -50,7 +50,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 
 type UploadItemStatus =
@@ -692,10 +691,10 @@ export function BulkUploadClient({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
+          <h2 className="text-2xl font-semibold tracking-tight text-foreground">
             Bulk Upload &amp; Hybrid Scoring
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-muted-foreground">
             Direct Storage upload → Structured Parsing → Hybrid ATS Scoring
             (deterministic + Gemini rubric + pgvector similarity) at 3x
             concurrency.
@@ -716,7 +715,7 @@ export function BulkUploadClient({
       {bannerError ? (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{bannerError}</span>
@@ -729,7 +728,7 @@ export function BulkUploadClient({
           <div className="flex-1 space-y-1.5">
             <label
               htmlFor="active-job-select"
-              className="text-xs font-semibold uppercase tracking-wide text-slate-500"
+              className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
             >
               Target Job Requisition
             </label>
@@ -739,7 +738,7 @@ export function BulkUploadClient({
                 value={selectedJobId}
                 onChange={(e) => setSelectedJobId(e.target.value)}
                 disabled={running}
-                className="h-10 w-full max-w-md rounded-lg border border-input bg-white px-3 text-sm text-slate-900 shadow-2xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20 disabled:opacity-60"
+                className="h-10 w-full max-w-md rounded-lg border border-input bg-card px-3 text-sm text-foreground shadow-2xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20 disabled:opacity-60"
               >
                 {jobs.length === 0 ? (
                   <option value="">No active jobs — create one first</option>
@@ -751,7 +750,7 @@ export function BulkUploadClient({
                 ))}
               </select>
               {loadingHashes ? (
-                <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+                <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   Syncing job hashes...
                 </span>
@@ -781,10 +780,10 @@ export function BulkUploadClient({
           }
         }}
         className={cn(
-          "relative rounded-2xl border-2 border-dashed p-10 text-center transition-all",
+          "relative rounded-2xl border-2 border-dashed p-10 text-center transition-all duration-200",
           isDragging
-            ? "border-primary bg-indigo-50/70"
-            : "border-slate-300 bg-white hover:border-indigo-300 hover:bg-slate-50/60",
+            ? "scale-[1.01] border-primary bg-indigo-50/70 ring-4 ring-primary/15 shadow-lg dark:bg-indigo-500/10 dark:ring-primary/20"
+            : "border-border bg-card hover:border-primary/50 hover:bg-muted/40",
           running && "pointer-events-none opacity-70"
         )}
       >
@@ -801,7 +800,12 @@ export function BulkUploadClient({
           }}
         />
 
-        <div className="mx-auto mb-4 flex h-13 w-13 items-center justify-center rounded-2xl border border-indigo-100 bg-indigo-50 text-primary">
+        <div
+          className={cn(
+            "mx-auto mb-4 flex h-13 w-13 items-center justify-center rounded-2xl border border-indigo-200/70 bg-indigo-50 text-primary transition-transform duration-200 dark:border-indigo-500/25 dark:bg-indigo-500/10 dark:text-indigo-300",
+            isDragging && "scale-110"
+          )}
+        >
           {preparing ? (
             <Loader2 className="h-6 w-6 animate-spin" />
           ) : (
@@ -809,16 +813,23 @@ export function BulkUploadClient({
           )}
         </div>
 
-        <h3 className="text-base font-semibold text-slate-900">
+        <h3 className="text-base font-semibold text-foreground">
           {preparing
             ? "Unpacking archive & computing SHA-256 hashes..."
             : "Drop 50+ PDF / DOCX resumes or a .ZIP archive here"}
         </h3>
-        <p className="mt-1.5 text-sm text-slate-500">
+        <p className="mt-1.5 text-sm text-muted-foreground">
           Direct browser upload to private Supabase Storage (max 5 MB/file, up
           to {MAX_BATCH_FILES} files), chained straight into parse + hybrid ATS
           scoring.
         </p>
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+          {["PDF", "DOCX", "ZIP"].map((type) => (
+            <Badge key={type} variant="outline" className="font-mono text-[10px]">
+              .{type}
+            </Badge>
+          ))}
+        </div>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
           <Button
@@ -852,13 +863,13 @@ export function BulkUploadClient({
       </div>
 
       {zipSkipped.length > 0 ? (
-        <div className="rounded-xl border border-amber-200 bg-amber-50/75 p-4 text-xs text-amber-900">
+        <div className="rounded-xl border border-amber-200 bg-amber-50/75 p-4 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
           <p className="font-semibold">
             {zipSkipped.length} archive entr
             {zipSkipped.length === 1 ? "y" : "ies"} skipped during ZIP
             extraction
           </p>
-          <ul className="mt-2 max-h-28 space-y-1 overflow-y-auto text-amber-800">
+          <ul className="mt-2 max-h-28 space-y-1 overflow-y-auto text-amber-800 dark:text-amber-300/90">
             {zipSkipped.slice(0, 20).map((entry, idx) => (
               <li key={`${entry.name}-${idx}`}>
                 <span className="font-mono">{entry.name}</span> — {entry.reason}
@@ -880,26 +891,26 @@ export function BulkUploadClient({
                 <CardTitle className="text-base">
                   Batch Queue Progress
                   {batchId ? (
-                    <span className="ml-2 font-mono text-[11px] font-normal text-slate-400">
+                    <span className="ml-2 font-mono text-[11px] font-normal text-muted-foreground">
                       #{batchId.slice(0, 8)}
                     </span>
                   ) : null}
                 </CardTitle>
                 <CardDescription className="mt-1">
                   Processed:{" "}
-                  <strong className="text-slate-900 tabular-nums">
+                  <strong className="font-mono text-foreground tabular-nums">
                     {completedCount} / {pipelineTotal || readyCount}
                   </strong>{" "}
                   · Shortlisted:{" "}
-                  <strong className="text-emerald-700 tabular-nums">
+                  <strong className="font-mono text-emerald-600 dark:text-emerald-400 tabular-nums">
                     {shortlistedInBatch}
                   </strong>{" "}
                   · Duplicates:{" "}
-                  <strong className="text-amber-700 tabular-nums">
+                  <strong className="font-mono text-amber-600 dark:text-amber-400 tabular-nums">
                     {duplicateCount}
                   </strong>{" "}
                   · Failed:{" "}
-                  <strong className="text-rose-700 tabular-nums">
+                  <strong className="font-mono text-rose-600 dark:text-rose-400 tabular-nums">
                     {failedParseCount + invalidCount}
                   </strong>
                   {inFlightCount > 0 ? (
@@ -946,20 +957,69 @@ export function BulkUploadClient({
           </CardHeader>
 
           <CardContent className="space-y-4">
-            <Progress
-              value={progressPct}
-              indicatorClassName={
-                failedParseCount > 0 && inFlightCount === 0
-                  ? "bg-amber-500"
-                  : completedCount > 0 && inFlightCount === 0
-                    ? "bg-emerald-600"
-                    : "bg-primary"
-              }
-            />
+            {/* Segmented Queue Progress Bar (Queued / Parsing / Scoring / Done) */}
+            <div className="space-y-1.5">
+              <div className="flex h-3 w-full overflow-hidden rounded-full bg-muted">
+                {(() => {
+                  const total = Math.max(1, pipelineTotal || readyCount);
+                  const donePct = (completedCount / total) * 100;
+                  const scoringNow = items.filter((i) => i.status === "scoring").length;
+                  const parsingNow = items.filter(
+                    (i) => i.status === "parsing" || i.status === "uploading"
+                  ).length;
+                  const failedPct = (failedParseCount / total) * 100;
+                  return (
+                    <>
+                      <div
+                        className="h-full bg-emerald-500 transition-all duration-300"
+                        style={{ width: `${donePct}%` }}
+                        title={`Done: ${completedCount}`}
+                      />
+                      <div
+                        className="h-full bg-indigo-500 transition-all duration-300"
+                        style={{ width: `${(scoringNow / total) * 100}%` }}
+                        title={`Scoring: ${scoringNow}`}
+                      />
+                      <div
+                        className="h-full bg-amber-500 transition-all duration-300"
+                        style={{ width: `${(parsingNow / total) * 100}%` }}
+                        title={`Parsing: ${parsingNow}`}
+                      />
+                      <div
+                        className="h-full bg-rose-500 transition-all duration-300"
+                        style={{ width: `${failedPct}%` }}
+                        title={`Failed: ${failedParseCount}`}
+                      />
+                    </>
+                  );
+                })()}
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-muted-foreground/40" />
+                  Queued {items.filter((i) => i.status === "queued" || i.status === "ready").length}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-amber-500" />
+                  Parsing {items.filter((i) => i.status === "parsing" || i.status === "uploading").length}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-indigo-500" />
+                  Scoring {items.filter((i) => i.status === "scoring").length}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  Done {completedCount}
+                </span>
+                <span className="ml-auto font-semibold text-foreground">
+                  {Math.round(progressPct)}%
+                </span>
+              </div>
+            </div>
 
             <div className="overflow-x-auto rounded-xl border border-border">
               <table className="w-full min-w-[760px] text-left text-sm">
-                <thead className="border-b border-border bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                <thead className="border-b border-border bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>
                     <th className="px-4 py-2.5 font-medium">File Name</th>
                     <th className="px-3 py-2.5 font-medium">Type</th>
@@ -971,7 +1031,7 @@ export function BulkUploadClient({
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 bg-white">
+                <tbody className="divide-y divide-border bg-card">
                   {items.map((item) => {
                     const isExpanded = expandedIds.has(item.localId);
                     const scoreVal = item.report?.overall_ats_score;
@@ -982,24 +1042,24 @@ export function BulkUploadClient({
 
                     return (
                       <React.Fragment key={item.localId}>
-                        <tr className="hover:bg-slate-50/70 transition-colors">
+                        <tr className="hover:bg-muted/40 transition-colors">
                           <td className="px-4 py-2.5">
                             <div className="flex items-center gap-2 min-w-0">
-                              <FileText className="h-4 w-4 shrink-0 text-slate-400" />
+                              <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
                               <div className="min-w-0">
-                                <p className="max-w-[230px] truncate font-medium text-slate-900">
+                                <p className="max-w-[230px] truncate font-medium text-foreground">
                                   {item.fileName}
                                 </p>
                                 {item.reason ? (
-                                  <p className="max-w-[280px] truncate text-[11px] text-slate-500">
+                                  <p className="max-w-[280px] truncate text-[11px] text-muted-foreground">
                                     {item.reason}
                                   </p>
                                 ) : item.embeddingWarning ? (
-                                  <p className="max-w-[280px] truncate text-[11px] text-amber-600">
+                                  <p className="max-w-[280px] truncate text-[11px] text-amber-600 dark:text-amber-400">
                                     {item.embeddingWarning}
                                   </p>
                                 ) : item.sourceZip ? (
-                                  <p className="text-[11px] text-slate-400">
+                                  <p className="text-[11px] text-muted-foreground/80">
                                     From {item.sourceZip}
                                   </p>
                                 ) : null}
@@ -1014,7 +1074,7 @@ export function BulkUploadClient({
                               {item.fileType}
                             </Badge>
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-xs text-slate-600 tabular-nums">
+                          <td className="px-3 py-2.5 font-mono text-xs text-muted-foreground tabular-nums">
                             {formatBytes(item.fileSize)}
                           </td>
                           <td className="px-3 py-2.5">
@@ -1037,13 +1097,13 @@ export function BulkUploadClient({
                                     variant="success"
                                     className="text-[10px]"
                                   >
-                                    <Star className="h-2.5 w-2.5 fill-emerald-600" />
+                                    <Star className="h-2.5 w-2.5 fill-current" />
                                     Shortlisted
                                   </Badge>
                                 ) : null}
                               </div>
                             ) : (
-                              <span className="text-xs text-slate-400">—</span>
+                              <span className="text-xs text-muted-foreground">—</span>
                             )}
                           </td>
                           <td className="px-4 py-2.5 text-right">
@@ -1096,10 +1156,10 @@ export function BulkUploadClient({
                                     )
                                   }
                                 >
-                                  <Trash2 className="h-4 w-4 text-slate-400 hover:text-rose-600" />
+                                  <Trash2 className="h-4 w-4 text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400" />
                                 </Button>
                               ) : (
-                                <span className="text-xs text-slate-400">
+                                <span className="text-xs text-muted-foreground">
                                   —
                                 </span>
                               )}
@@ -1109,12 +1169,12 @@ export function BulkUploadClient({
 
                         {/* Expandable Quick Breakdown Row */}
                         {isExpanded && item.report ? (
-                          <tr className="bg-slate-50/80">
+                          <tr className="bg-muted/35">
                             <td colSpan={6} className="px-5 py-4">
                               <div className="space-y-3 text-xs">
                                 {item.report.ai_summary ? (
-                                  <p className="leading-relaxed text-slate-700">
-                                    <strong className="text-slate-900">
+                                  <p className="leading-relaxed text-muted-foreground">
+                                    <strong className="text-foreground">
                                       AI Summary:
                                     </strong>{" "}
                                     {item.report.ai_summary}
@@ -1122,7 +1182,7 @@ export function BulkUploadClient({
                                 ) : null}
                                 <div className="grid gap-3 md:grid-cols-2">
                                   <div>
-                                    <p className="mb-1.5 font-semibold text-emerald-800">
+                                    <p className="mb-1.5 font-semibold text-emerald-700 dark:text-emerald-300">
                                       Matched Skills (
                                       {item.report.matched_skills.length})
                                     </p>
@@ -1138,14 +1198,14 @@ export function BulkUploadClient({
                                           </Badge>
                                         ))
                                       ) : (
-                                        <span className="text-slate-400">
+                                        <span className="text-muted-foreground">
                                           None
                                         </span>
                                       )}
                                     </div>
                                   </div>
                                   <div>
-                                    <p className="mb-1.5 font-semibold text-rose-800">
+                                    <p className="mb-1.5 font-semibold text-rose-700 dark:text-rose-300">
                                       Missing Skills (
                                       {item.report.missing_skills.length})
                                     </p>
@@ -1161,7 +1221,7 @@ export function BulkUploadClient({
                                           </Badge>
                                         ))
                                       ) : (
-                                        <span className="text-slate-400">
+                                        <span className="text-muted-foreground">
                                           None
                                         </span>
                                       )}
@@ -1170,27 +1230,27 @@ export function BulkUploadClient({
                                 </div>
                                 <div className="grid gap-3 md:grid-cols-2">
                                   <div>
-                                    <p className="mb-1 font-semibold text-slate-800">
+                                    <p className="mb-1 font-semibold text-foreground">
                                       Strengths
                                     </p>
-                                    <ul className="space-y-1 text-slate-600">
+                                    <ul className="space-y-1 text-muted-foreground">
                                       {item.report.strengths.map((st, idx) => (
                                         <li
                                           key={idx}
                                           className="flex items-start gap-1.5"
                                         >
-                                          <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-emerald-600" />
+                                          <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-emerald-500" />
                                           <span>{st}</span>
                                         </li>
                                       ))}
                                     </ul>
                                   </div>
                                   <div>
-                                    <p className="mb-1 font-semibold text-slate-800">
+                                    <p className="mb-1 font-semibold text-foreground">
                                       Red Flags
                                     </p>
                                     {item.report.red_flags.length > 0 ? (
-                                      <ul className="space-y-1 text-slate-600">
+                                      <ul className="space-y-1 text-muted-foreground">
                                         {item.report.red_flags.map(
                                           (rf, idx) => (
                                             <li
@@ -1204,7 +1264,7 @@ export function BulkUploadClient({
                                         )}
                                       </ul>
                                     ) : (
-                                      <p className="text-emerald-700">
+                                      <p className="text-emerald-600 dark:text-emerald-400">
                                         No major red flags flagged.
                                       </p>
                                     )}
@@ -1238,7 +1298,7 @@ export function BulkUploadClient({
           <CardContent>
             <div className="overflow-x-auto rounded-xl border border-border">
               <table className="w-full min-w-[640px] text-left text-sm">
-                <thead className="border-b border-border bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                <thead className="border-b border-border bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>
                     <th className="px-4 py-2 font-medium">File</th>
                     <th className="px-3 py-2 font-medium">Size</th>
@@ -1247,19 +1307,19 @@ export function BulkUploadClient({
                     <th className="px-4 py-2 font-medium text-right">View</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 bg-white">
+                <tbody className="divide-y divide-border bg-card">
                   {existingResumes.slice(0, 50).map((row) => {
                     const score = row.report?.overall_ats_score;
                     const tone =
                       typeof score === "number" ? getScoreTone(score) : null;
                     return (
-                      <tr key={row.id} className="hover:bg-slate-50/70">
-                        <td className="px-4 py-2 font-medium text-slate-800">
+                      <tr key={row.id} className="hover:bg-muted/40 transition-colors">
+                        <td className="px-4 py-2 font-medium text-foreground">
                           <span className="block max-w-[240px] truncate">
                             {row.file_name}
                           </span>
                         </td>
-                        <td className="px-3 py-2 font-mono text-xs text-slate-500">
+                        <td className="px-3 py-2 font-mono text-xs text-muted-foreground">
                           {formatBytes(row.file_size_bytes)}
                         </td>
                         <td className="px-3 py-2">
@@ -1291,7 +1351,7 @@ export function BulkUploadClient({
                               ) : null}
                             </div>
                           ) : (
-                            <span className="text-xs text-slate-400">
+                            <span className="text-xs text-muted-foreground">
                               Unscored
                             </span>
                           )}

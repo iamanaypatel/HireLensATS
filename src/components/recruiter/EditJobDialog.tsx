@@ -201,7 +201,7 @@ export function EditJobDialog({ job, onUpdated }: EditJobDialogProps) {
         </DialogHeader>
 
         {error ? (
-          <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-700">
+          <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -272,7 +272,7 @@ export function EditJobDialog({ job, onUpdated }: EditJobDialogProps) {
                         onClick={() =>
                           setMustHaveSkills((p) => p.filter((s) => s !== skill))
                         }
-                        className="ml-1 rounded-full p-0.5 hover:bg-indigo-200/70 cursor-pointer"
+                        className="ml-1 rounded-full p-0.5 hover:bg-indigo-200/70 dark:hover:bg-indigo-500/30 cursor-pointer"
                       >
                         <X className="h-3 w-3" />
                       </button>
@@ -325,7 +325,7 @@ export function EditJobDialog({ job, onUpdated }: EditJobDialogProps) {
                             p.filter((s) => s !== skill)
                           )
                         }
-                        className="ml-1 rounded-full p-0.5 hover:bg-slate-300/70 cursor-pointer"
+                        className="ml-1 rounded-full p-0.5 hover:bg-slate-300/70 dark:hover:bg-white/15 cursor-pointer"
                       >
                         <X className="h-3 w-3" />
                       </button>

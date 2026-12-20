@@ -118,10 +118,10 @@ export function JobsManager({ recruiterId, initialJobs }: JobsManagerProps) {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
+          <h2 className="text-2xl font-semibold tracking-tight text-foreground">
             Jobs
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-muted-foreground">
             Configure custom scoring weights, auto-shortlist cutoffs, and
             recalculate scores instantly across uploaded candidates.
           </p>
@@ -154,7 +154,7 @@ export function JobsManager({ recruiterId, initialJobs }: JobsManagerProps) {
             const isRescoring = rescoringJobId === job.id;
 
             return (
-              <Card key={job.id} className="flex flex-col">
+              <Card key={job.id} className="flex flex-col hover:border-primary/35 transition-colors">
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between gap-2">
                     <CardTitle className="text-lg">{job.title}</CardTitle>
@@ -177,12 +177,12 @@ export function JobsManager({ recruiterId, initialJobs }: JobsManagerProps) {
                 </CardHeader>
 
                 <CardContent className="flex-1 space-y-3">
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                     <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5 text-slate-400" />
+                      <Clock className="h-3.5 w-3.5 text-muted-foreground/80" />
                       {job.min_experience_years}+ yrs exp
                     </span>
-                    <span className="font-mono text-[11px] text-slate-500">
+                    <span className="font-mono text-[11px] text-muted-foreground">
                       weights {job.weight_skills}/{job.weight_experience}/
                       {job.weight_projects}/{job.weight_education}
                     </span>
@@ -214,8 +214,8 @@ export function JobsManager({ recruiterId, initialJobs }: JobsManagerProps) {
                     <div
                       className={
                         note.type === "ok"
-                          ? "flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-800"
-                          : "flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs text-rose-700"
+                          ? "flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+                          : "flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
                       }
                     >
                       {note.type === "ok" ? (
@@ -226,7 +226,7 @@ export function JobsManager({ recruiterId, initialJobs }: JobsManagerProps) {
                   ) : null}
                 </CardContent>
 
-                <CardFooter className="flex flex-col gap-2 border-t border-slate-100 pt-4">
+                <CardFooter className="flex flex-col gap-2 border-t border-border pt-4">
                   <div className="flex w-full gap-2">
                     <EditJobDialog job={job} onUpdated={handleJobUpdated} />
                     <Button

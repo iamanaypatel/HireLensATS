@@ -4,6 +4,11 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isGeminiConfigured, isSupabaseConfigured } from "@/lib/env";
 import {
+  RATE_LIMITS,
+  checkRateLimit,
+  rateLimitExceededResponse,
+} from "@/lib/security/rate-limit";
+import {
   MAX_RESUME_FILE_SIZE_BYTES,
   MIN_TEXT_LAYER_CHARS,
   getResumeExtension,
@@ -112,6 +117,11 @@ export async function POST(request: Request) {
 
   if (authError || !user) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  }
+
+  const rate = checkRateLimit("resumes_parse", user.id, RATE_LIMITS.parsePerMinute);
+  if (!rate.allowed) {
+    return rateLimitExceededResponse(rate, "resume parsing");
   }
 
   // Verify access through the caller's RLS-scoped Supabase client first.

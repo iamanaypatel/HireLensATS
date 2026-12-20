@@ -3,6 +3,11 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isGeminiConfigured, isSupabaseConfigured } from "@/lib/env";
+import {
+  RATE_LIMITS,
+  checkRateLimit,
+  rateLimitExceededResponse,
+} from "@/lib/security/rate-limit";
 import { ParsedResumeSchema } from "@/types/resume";
 import {
   buildJobEmbeddingText,
@@ -97,6 +102,11 @@ export async function POST(request: Request) {
 
   if (authError || !user) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  }
+
+  const rate = checkRateLimit("resumes_score", user.id, RATE_LIMITS.scorePerMinute);
+  if (!rate.allowed) {
+    return rateLimitExceededResponse(rate, "resume scoring");
   }
 
   // 1. Load resume via caller's RLS-scoped client to enforce ownership.

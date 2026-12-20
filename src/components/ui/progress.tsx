@@ -21,14 +21,14 @@ function Progress({
       aria-valuemin={0}
       aria-valuemax={100}
       className={cn(
-        "relative h-2.5 w-full overflow-hidden rounded-full bg-slate-200/80",
+        "relative h-2.5 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-white/[0.08]",
         className
       )}
       {...props}
     >
       <div
         className={cn(
-          "h-full rounded-full bg-primary transition-all duration-300 ease-out",
+          "h-full rounded-full bg-primary transition-all duration-500 ease-out",
           indicatorClassName
         )}
         style={{ width: `${clamped}%` }}

@@ -12,19 +12,20 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { AppLogo } from "@/components/shared/AppLogo";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 
 const NAV_LINKS = [
-  { href: "#dual-mode", label: "Platform" },
-  { href: "#architecture", label: "Architecture" },
-  { href: "#roadmap", label: "Phases" },
-  { href: "/api/health", label: "API Health" },
+  { href: "#features", label: "Features" },
+  { href: "#how-it-works", label: "How It Works" },
+  { href: "#for-recruiters", label: "For Recruiters" },
+  { href: "#for-candidates", label: "For Candidates" },
 ];
 
 export function Navbar() {
   const [open, setOpen] = React.useState(false);
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 w-full border-b border-border/80 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <AppLogo href="/" />
 
@@ -33,64 +34,63 @@ export function Navbar() {
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
+              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               {link.label}
             </Link>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2.5 md:flex">
+        <div className="hidden items-center gap-2 md:flex">
+          <ThemeToggle className="h-9 w-9 rounded-lg" />
           <Button variant="ghost" size="sm" asChild>
-            <Link href="/login">Sign in</Link>
+            <Link href="/login">Sign In</Link>
           </Button>
           <Button size="sm" asChild>
             <Link href="/signup">
-              Get started
+              Get Started
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </Button>
         </div>
 
-        <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger asChild>
-            <Button
-              variant="outline"
-              size="icon"
-              className="md:hidden"
-              aria-label="Open menu"
-            >
-              <Menu className="h-5 w-5" />
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="right" className="w-72 p-6">
-            <SheetHeader className="text-left">
-              <SheetTitle>
-                <AppLogo href="/" size="sm" />
-              </SheetTitle>
-            </SheetHeader>
-            <nav className="mt-6 flex flex-col gap-1" aria-label="Mobile">
-              {NAV_LINKS.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900"
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
-            <div className="mt-6 flex flex-col gap-2.5 border-t border-border pt-6">
-              <Button variant="outline" asChild onClick={() => setOpen(false)}>
-                <Link href="/login">Sign in</Link>
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle className="h-9 w-9 rounded-lg" />
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="icon" aria-label="Open menu">
+                <Menu className="h-5 w-5" />
               </Button>
-              <Button asChild onClick={() => setOpen(false)}>
-                <Link href="/signup">Get started free</Link>
-              </Button>
-            </div>
-          </SheetContent>
-        </Sheet>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-72 p-6">
+              <SheetHeader className="text-left">
+                <SheetTitle>
+                  <AppLogo href="/" size="sm" />
+                </SheetTitle>
+              </SheetHeader>
+              <nav className="mt-6 flex flex-col gap-1" aria-label="Mobile">
+                {NAV_LINKS.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </nav>
+              <div className="mt-6 flex flex-col gap-2.5 border-t border-border pt-6">
+                <Button variant="outline" asChild onClick={() => setOpen(false)}>
+                  <Link href="/login">Sign In</Link>
+                </Button>
+                <Button asChild onClick={() => setOpen(false)}>
+                  <Link href="/signup">Get Started Free</Link>
+                </Button>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
       </div>
     </header>
   );

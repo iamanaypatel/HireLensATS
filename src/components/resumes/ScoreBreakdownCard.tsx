@@ -1,3 +1,6 @@
+"use client";
+
+import { motion } from "framer-motion";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -29,38 +32,41 @@ export function getScoreTone(score: number): {
 } {
   if (score >= 75) {
     return {
-      label: "Strong Match",
+      label: "High Fit",
       badgeVariant: "success",
-      stroke: "#059669",
-      text: "text-emerald-700",
-      bar: "bg-emerald-600",
-      ringBg: "bg-emerald-50/70 border-emerald-200",
+      stroke: "#10b981",
+      text: "text-emerald-600 dark:text-emerald-400",
+      bar: "bg-emerald-500",
+      ringBg:
+        "bg-emerald-50/70 border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/25",
     };
   }
   if (score >= 50) {
     return {
-      label: "Moderate Fit",
+      label: "Potential Fit",
       badgeVariant: "warning",
-      stroke: "#d97706",
-      text: "text-amber-700",
+      stroke: "#f59e0b",
+      text: "text-amber-600 dark:text-amber-400",
       bar: "bg-amber-500",
-      ringBg: "bg-amber-50/70 border-amber-200",
+      ringBg:
+        "bg-amber-50/70 border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/25",
     };
   }
   return {
-    label: "Low Match",
+    label: "Low Fit",
     badgeVariant: "destructive",
-    stroke: "#e11d48",
-    text: "text-rose-700",
+    stroke: "#f43f5e",
+    text: "text-rose-600 dark:text-rose-400",
     bar: "bg-rose-500",
-    ringBg: "bg-rose-50/70 border-rose-200",
+    ringBg:
+      "bg-rose-50/70 border-rose-200 dark:bg-rose-500/10 dark:border-rose-500/25",
   };
 }
 
 function ScoreRing({ score }: { score: number }) {
   const clamped = Math.max(0, Math.min(100, score));
   const tone = getScoreTone(clamped);
-  const size = 132;
+  const size = 136;
   const strokeWidth = 10;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -69,7 +75,7 @@ function ScoreRing({ score }: { score: number }) {
   return (
     <div
       className={cn(
-        "relative flex h-[148px] w-[148px] shrink-0 items-center justify-center rounded-2xl border p-2",
+        "relative flex h-[152px] w-[152px] shrink-0 items-center justify-center rounded-2xl border p-2",
         tone.ringBg
       )}
     >
@@ -85,11 +91,10 @@ function ScoreRing({ score }: { score: number }) {
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="currentColor"
           strokeWidth={strokeWidth}
-          className="text-slate-200/80"
+          className="stroke-slate-200/90 dark:stroke-white/10"
         />
-        <circle
+        <motion.circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
@@ -97,16 +102,24 @@ function ScoreRing({ score }: { score: number }) {
           stroke={tone.stroke}
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
-          strokeDashoffset={offset}
+          initial={{ strokeDashoffset: circumference }}
+          animate={{ strokeDashoffset: offset }}
+          transition={{ duration: 0.85, ease: "easeOut" }}
           strokeLinecap="round"
-          className="transition-all duration-500 ease-out"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className={cn("text-3xl font-bold tabular-nums leading-none", tone.text)}>
+        <span
+          className={cn(
+            "font-mono text-3xl font-bold tabular-nums leading-none",
+            tone.text
+          )}
+        >
           {Math.round(clamped)}
         </span>
-        <span className="mt-1 text-[11px] font-medium text-slate-500">/ 100 ATS</span>
+        <span className="mt-1 font-mono text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+          / 100 ATS
+        </span>
       </div>
     </div>
   );
@@ -139,12 +152,16 @@ export function ScoreBreakdownCard({
   ];
 
   const derivedMode =
-    modeLabel ??
-    (report.job_id ? "JD Match Analysis" : "General ATS Audit");
+    modeLabel ?? (report.job_id ? "JD Match Analysis" : "General ATS Audit");
 
   return (
-    <Card className="overflow-hidden border-slate-200">
-      <CardHeader className={cn("border-b border-slate-100 bg-slate-50/60", compact && "p-4")}>
+    <Card className="overflow-hidden border-border">
+      <CardHeader
+        className={cn(
+          "border-b border-border bg-muted/40",
+          compact && "p-4"
+        )}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Gauge className="h-4 w-4 text-primary" />
@@ -159,14 +176,14 @@ export function ScoreBreakdownCard({
             <Badge variant={tone.badgeVariant}>{tone.label}</Badge>
             {report.is_auto_shortlisted ? (
               <Badge variant="success">
-                <Star className="h-3 w-3 fill-emerald-600" />
+                <Star className="h-3 w-3 fill-current" />
                 Auto-Shortlisted
               </Badge>
             ) : null}
           </div>
         </div>
         {report.ai_summary ? (
-          <CardDescription className="mt-2 text-slate-700 leading-relaxed">
+          <CardDescription className="mt-2 leading-relaxed text-foreground/80">
             {report.ai_summary}
           </CardDescription>
         ) : null}
@@ -174,19 +191,18 @@ export function ScoreBreakdownCard({
 
       <CardContent className={cn("space-y-6 pt-6", compact && "p-4 space-y-5")}>
         {embeddingWarning ? (
-          <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs text-amber-800">
-            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+          <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>{embeddingWarning}</span>
           </div>
         ) : null}
 
-        {/* Top Score Ring + Deterministic vs Semantic + Sub-scores */}
         <div className="grid gap-6 md:grid-cols-[auto_1fr] md:items-center">
           <div className="flex flex-col items-center gap-3">
             <ScoreRing score={overall} />
             <div className="flex flex-wrap items-center justify-center gap-1.5">
               <Badge variant="secondary" className="font-mono text-[11px]">
-                <Cpu className="h-3 w-3 text-slate-500" />
+                <Cpu className="h-3 w-3" />
                 Det: {deterministic.toFixed(0)}
               </Badge>
               <Badge variant="default" className="font-mono text-[11px]">
@@ -202,10 +218,15 @@ export function ScoreBreakdownCard({
               return (
                 <div key={item.label} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-slate-700">
+                    <span className="font-medium text-foreground/90">
                       {item.label}
                     </span>
-                    <span className={cn("font-mono font-semibold tabular-nums", subTone.text)}>
+                    <span
+                      className={cn(
+                        "font-mono font-semibold tabular-nums",
+                        subTone.text
+                      )}
+                    >
                       {item.value.toFixed(1)} / 100
                     </span>
                   </div>
@@ -220,11 +241,10 @@ export function ScoreBreakdownCard({
           </div>
         </div>
 
-        {/* Matched vs Missing Skills */}
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/40 p-4">
-            <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-800">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+          <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/40 p-4 dark:border-emerald-500/20 dark:bg-emerald-500/[0.06]">
+            <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
+              <CheckCircle2 className="h-3.5 w-3.5" />
               Matched Skills ({report.matched_skills.length})
             </p>
             {report.matched_skills.length > 0 ? (
@@ -236,15 +256,15 @@ export function ScoreBreakdownCard({
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 No matched skills recorded.
               </p>
             )}
           </div>
 
-          <div className="rounded-xl border border-rose-200/80 bg-rose-50/40 p-4">
-            <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-rose-800">
-              <XCircle className="h-3.5 w-3.5 text-rose-600" />
+          <div className="rounded-xl border border-rose-200/80 bg-rose-50/40 p-4 dark:border-rose-500/20 dark:bg-rose-500/[0.06]">
+            <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-rose-700 dark:text-rose-300">
+              <XCircle className="h-3.5 w-3.5" />
               Missing Skills ({report.missing_skills.length})
             </p>
             {report.missing_skills.length > 0 ? (
@@ -256,7 +276,7 @@ export function ScoreBreakdownCard({
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 {report.job_id
                   ? "No missing skills detected against this job."
                   : "No target JD skill gaps flagged."}
@@ -265,15 +285,14 @@ export function ScoreBreakdownCard({
           </div>
         </div>
 
-        {/* Strengths & Red Flags */}
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-border bg-white p-4">
-            <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-700">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+          <div className="rounded-xl border border-border bg-card p-4">
+            <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-foreground/80">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
               Key Strengths ({report.strengths.length})
             </p>
             {report.strengths.length > 0 ? (
-              <ul className="space-y-1.5 text-xs leading-relaxed text-slate-700">
+              <ul className="space-y-1.5 text-xs leading-relaxed text-muted-foreground">
                 {report.strengths.map((point, idx) => (
                   <li key={idx} className="flex items-start gap-2">
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
@@ -282,17 +301,17 @@ export function ScoreBreakdownCard({
                 ))}
               </ul>
             ) : (
-              <p className="text-xs text-slate-400">No strengths listed.</p>
+              <p className="text-xs text-muted-foreground">No strengths listed.</p>
             )}
           </div>
 
-          <div className="rounded-xl border border-border bg-white p-4">
-            <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-700">
-              <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
+          <div className="rounded-xl border border-border bg-card p-4">
+            <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-foreground/80">
+              <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
               Red Flags &amp; Gaps ({report.red_flags.length})
             </p>
             {report.red_flags.length > 0 ? (
-              <ul className="space-y-1.5 text-xs leading-relaxed text-slate-700">
+              <ul className="space-y-1.5 text-xs leading-relaxed text-muted-foreground">
                 {report.red_flags.map((flag, idx) => (
                   <li key={idx} className="flex items-start gap-2">
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />
@@ -301,7 +320,7 @@ export function ScoreBreakdownCard({
                 ))}
               </ul>
             ) : (
-              <p className="text-xs text-emerald-700">
+              <p className="text-xs text-emerald-600 dark:text-emerald-400">
                 No major red flags identified.
               </p>
             )}

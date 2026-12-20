@@ -11,13 +11,7 @@ interface RoleBadgeProps {
 export function RoleBadge({ role, className }: RoleBadgeProps) {
   if (role === "recruiter") {
     return (
-      <Badge
-        variant="default"
-        className={cn(
-          "border-indigo-200 bg-indigo-50 text-indigo-700 font-medium",
-          className
-        )}
-      >
+      <Badge variant="default" className={cn("font-medium", className)}>
         <Briefcase className="h-3 w-3" />
         Recruiter
       </Badge>
@@ -25,13 +19,7 @@ export function RoleBadge({ role, className }: RoleBadgeProps) {
   }
 
   return (
-    <Badge
-      variant="success"
-      className={cn(
-        "border-emerald-200 bg-emerald-50 text-emerald-700 font-medium",
-        className
-      )}
-    >
+    <Badge variant="success" className={cn("font-medium", className)}>
       <UserCheck className="h-3 w-3" />
       Candidate
     </Badge>

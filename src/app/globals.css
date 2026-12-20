@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Tailwind v4 class-based dark mode for next-themes */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -30,7 +33,7 @@
   --color-score-low: var(--score-low);
   --color-score-low-muted: var(--score-low-muted);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 
   --radius-sm: calc(var(--radius) - 4px);
@@ -39,16 +42,16 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* Light Mode: crisp Stripe / Ashby surface system */
 :root {
-  --radius: 0.625rem;
+  --radius: 0.75rem;
   --background: #f8fafc;
   --foreground: #0f172a;
   --card: #ffffff;
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
-  /* Deep Indigo primary accent */
-  --primary: #4338ca;
+  --primary: #4f46e5;
   --primary-foreground: #ffffff;
   --secondary: #f1f5f9;
   --secondary-foreground: #0f172a;
@@ -62,13 +65,44 @@
   --input: #cbd5e1;
   --ring: #4f46e5;
 
-  /* Semantic ATS score colors */
   --score-high: #059669;
   --score-high-muted: #ecfdf5;
   --score-medium: #d97706;
   --score-medium-muted: #fffbeb;
   --score-low: #e11d48;
   --score-low-muted: #fff1f2;
+  --grid-line: rgb(226 232 240 / 0.65);
+}
+
+/* Dark Mode: Linear-style deep obsidian canvas & hairline borders */
+.dark {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #111114;
+  --card-foreground: #fafafa;
+  --popover: #141418;
+  --popover-foreground: #fafafa;
+  --primary: #6366f1;
+  --primary-foreground: #ffffff;
+  --secondary: #18181c;
+  --secondary-foreground: #f4f4f5;
+  --muted: #18181c;
+  --muted-foreground: #a1a1aa;
+  --accent: rgba(99, 102, 241, 0.14);
+  --accent-foreground: #c7d2fe;
+  --destructive: #f43f5e;
+  --destructive-foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: #6366f1;
+
+  --score-high: #34d399;
+  --score-high-muted: rgba(16, 185, 129, 0.14);
+  --score-medium: #fbbf24;
+  --score-medium-muted: rgba(245, 158, 11, 0.14);
+  --score-low: #fb7185;
+  --score-low-muted: rgba(244, 63, 94, 0.14);
+  --grid-line: rgba(255, 255, 255, 0.05);
 }
 
 @layer base {
@@ -81,14 +115,78 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background text-foreground font-sans antialiased transition-colors duration-200;
   }
 }
 
-/* Subtle architectural dot grid for marketing hero */
+/* Subtle architectural grid for marketing hero & auth panel */
 .bg-subtle-grid {
   background-image:
-    linear-gradient(to right, rgb(226 232 240 / 0.55) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(226 232 240 / 0.55) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Refined indigo radial aura */
+.bg-hero-glow {
+  background:
+    radial-gradient(60% 45% at 50% 0%, rgba(79, 70, 229, 0.14), transparent 70%),
+    radial-gradient(35% 30% at 85% 15%, rgba(99, 102, 241, 0.1), transparent 70%);
+}
+.dark .bg-hero-glow {
+  background:
+    radial-gradient(55% 45% at 50% 0%, rgba(99, 102, 241, 0.22), transparent 70%),
+    radial-gradient(35% 30% at 85% 15%, rgba(79, 70, 229, 0.16), transparent 70%);
+}
+
+/* Crisp custom scrollbars for Kanban & tables */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
+
+/* Force crisp black-on-white A4 PDF export even when Dark Mode is active */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 14mm;
+  }
+
+  html,
+  html.dark,
+  body,
+  .dark body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    color-scheme: light !important;
+    --background: #ffffff !important;
+    --foreground: #0f172a !important;
+    --card: #ffffff !important;
+    --card-foreground: #0f172a !important;
+    --border: #e2e8f0 !important;
+    --muted-foreground: #475569 !important;
+    font-size: 11px !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .print-break-inside-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-break-before {
+    break-before: page;
+    page-break-before: always;
+  }
 }

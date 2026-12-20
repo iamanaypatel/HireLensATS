@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, ArrowRight, Loader2 } from "lucide-react";
+import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { getDashboardPath, safeInternalRedirect } from "@/lib/utils";
 import type { UserRole } from "@/types/database";
@@ -35,6 +35,7 @@ export function LoginForm() {
   const searchParams = useSearchParams();
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const [showPassword, setShowPassword] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
 
   const queryError = searchParams.get("error");
@@ -93,11 +94,13 @@ export function LoginForm() {
   }
 
   return (
-    <Card className="border-slate-200 shadow-[0_8px_24px_-12px_rgb(15_23_42/0.12)]">
+    <Card className="border-border shadow-[0_8px_30px_-14px_rgba(15,23,42,0.12)] dark:shadow-none">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl tracking-tight">Welcome back</CardTitle>
+        <CardTitle className="text-2xl font-bold tracking-tight">
+          Welcome back
+        </CardTitle>
         <CardDescription>
-          Sign in to continue to your Candidate or Recruiter workspace.
+          Sign in to continue to your Candidate Studio or Recruiter Hub.
         </CardDescription>
       </CardHeader>
 
@@ -105,7 +108,7 @@ export function LoginForm() {
         {error ? (
           <div
             role="alert"
-            className="mb-5 flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs leading-relaxed text-rose-700"
+            className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs leading-relaxed text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -114,7 +117,7 @@ export function LoginForm() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="login-email">Work or personal email</Label>
+            <Label htmlFor="login-email">Email address</Label>
             <Input
               id="login-email"
               name="email"
@@ -130,20 +133,35 @@ export function LoginForm() {
 
           <div className="space-y-2">
             <Label htmlFor="login-password">Password</Label>
-            <Input
-              id="login-password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              disabled={loading}
-            />
+            <div className="relative">
+              <Input
+                id="login-password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                disabled={loading}
+                className="pr-10"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((p) => !p)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
           </div>
 
-          <Button type="submit" className="w-full" disabled={loading}>
+          <Button type="submit" className="w-full" size="lg" disabled={loading}>
             {loading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -159,7 +177,7 @@ export function LoginForm() {
         </form>
       </CardContent>
 
-      <CardFooter className="flex flex-col gap-2 border-t border-slate-100 pt-5 text-center text-sm text-slate-600">
+      <CardFooter className="flex flex-col gap-2 border-t border-border/70 pt-5 text-center text-sm text-muted-foreground">
         <p>
           Don&apos;t have an account?{" "}
           <Link

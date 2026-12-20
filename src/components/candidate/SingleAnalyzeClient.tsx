@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
@@ -73,6 +74,7 @@ interface SingleAnalyzeClientProps {
 }
 
 export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
+  const router = useRouter();
   const [stage, setStage] = React.useState<UploadStage>("idle");
   const [customJdText, setCustomJdText] = React.useState("");
   const [isDragging, setIsDragging] = React.useState(false);
@@ -210,13 +212,9 @@ export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
       setEmbeddingWarning(scoreResult.embedding_warning);
       setStage("completed");
 
-      const detailRes = await fetch(`/api/resumes/${row.id}`);
-      if (detailRes.ok) {
-        const detail = (await detailRes.json().catch(() => null)) as {
-          signedUrl?: string | null;
-        } | null;
-        setSignedUrl(detail?.signedUrl ?? null);
-      }
+      // Navigate directly into the full AI Resume Studio workspace.
+      router.push(`/candidate/reports/${scoreResult.report.id}`);
+      return;
     } catch (err) {
       setError(
         err instanceof Error
@@ -291,10 +289,10 @@ export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
           <Badge variant="success" className="mb-2">
             Phase 3 · Hybrid ATS Scoring Live
           </Badge>
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
+          <h2 className="text-2xl font-semibold tracking-tight text-foreground">
             Analyze Resume
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-muted-foreground">
             Run a General ATS Audit or paste a target job description for
             hybrid keyword, rubric, and semantic vector scoring.
           </p>
@@ -354,10 +352,10 @@ export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
           }
         }}
         className={cn(
-          "rounded-2xl border-2 border-dashed p-10 text-center transition-all",
+          "rounded-2xl border-2 border-dashed p-10 text-center transition-all duration-200",
           isDragging
-            ? "border-primary bg-indigo-50/70"
-            : "border-slate-300 bg-white hover:border-indigo-300 hover:bg-slate-50/60",
+            ? "scale-[1.01] border-primary bg-indigo-50/70 ring-4 ring-primary/15 shadow-lg dark:bg-indigo-500/10 dark:ring-primary/20"
+            : "border-border bg-card hover:border-primary/50 hover:bg-muted/40",
           isBusy && "pointer-events-none opacity-80"
         )}
       >
@@ -374,22 +372,27 @@ export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
           }}
         />
 
-        <div className="mx-auto mb-4 flex h-13 w-13 items-center justify-center rounded-2xl border border-indigo-100 bg-indigo-50 text-primary">
+        <div
+          className={cn(
+            "mx-auto mb-4 flex h-13 w-13 items-center justify-center rounded-2xl border border-indigo-200/70 bg-indigo-50 text-primary transition-transform duration-200 dark:border-indigo-500/25 dark:bg-indigo-500/10 dark:text-indigo-300",
+            isDragging && "scale-110"
+          )}
+        >
           {isBusy ? (
             <Loader2 className="h-6 w-6 animate-spin" />
           ) : stage === "completed" ? (
-            <CheckCircle2 className="h-6 w-6 text-emerald-600" />
+            <CheckCircle2 className="h-6 w-6 text-emerald-500" />
           ) : (
             <UploadCloud className="h-6 w-6" />
           )}
         </div>
 
-        <h3 className="text-base font-semibold text-slate-900">
+        <h3 className="text-base font-semibold text-foreground">
           {isBusy
             ? STAGE_LABEL[stage]
             : "Drop your resume here (.pdf or .docx)"}
         </h3>
-        <p className="mt-1.5 text-sm text-slate-500">
+        <p className="mt-1.5 text-sm text-muted-foreground">
           Maximum 5 MB. Uploads directly to private Supabase Storage, parses
           with Gemini, and scores with hybrid ATS matching.
         </p>
@@ -407,7 +410,7 @@ export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
 
         {stage !== "idle" ? (
           <div className="mx-auto mt-6 max-w-md space-y-2 text-left">
-            <div className="flex items-center justify-between text-xs text-slate-600">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span className="truncate font-medium">
                 {fileName}
                 {fileSize ? ` (${formatBytes(fileSize)})` : ""}
@@ -432,12 +435,12 @@ export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
 
       {/* Duplicate Notice */}
       {duplicateNotice ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50/80 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-2.5 text-sm text-amber-900">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+        <div className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50/80 p-4 dark:border-amber-500/30 dark:bg-amber-500/10 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-2.5 text-sm text-amber-900 dark:text-amber-200">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
             <div>
               <p className="font-semibold">Exact duplicate detected</p>
-              <p className="text-xs text-amber-800">
+              <p className="text-xs text-amber-800 dark:text-amber-300/90">
                 You already parsed{" "}
                 <span className="font-mono">
                   {duplicateNotice.existingName}
@@ -474,7 +477,7 @@ export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
       {error ? (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"
+          className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
@@ -483,17 +486,30 @@ export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
 
       {/* ATS Score Breakdown Card */}
       {report ? (
-        <ScoreBreakdownCard
-          report={report}
-          modeLabel={lastModeLabel}
-          embeddingWarning={embeddingWarning}
-        />
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-lg font-semibold tracking-tight text-foreground">
+              Report Ready
+            </h3>
+            <Button asChild size="sm">
+              <Link href={`/candidate/reports/${report.id}`}>
+                Open in AI Resume Studio
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
+          <ScoreBreakdownCard
+            report={report}
+            modeLabel={lastModeLabel}
+            embeddingWarning={embeddingWarning}
+          />
+        </div>
       ) : null}
 
       {/* Parsed Resume Preview */}
       {parsed ? (
         <div className="space-y-3">
-          <h3 className="text-lg font-semibold tracking-tight text-slate-900">
+          <h3 className="text-lg font-semibold tracking-tight text-foreground">
             Parsed Resume Details
           </h3>
           <ParsedResumeView

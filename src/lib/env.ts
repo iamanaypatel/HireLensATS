@@ -22,3 +22,8 @@ export function isGeminiConfigured(): boolean {
   const key = process.env.GEMINI_API_KEY?.trim() ?? "";
   return Boolean(key) && !key.includes("your-google-gemini-api-key");
 }
+
+export function isResendConfigured(): boolean {
+  const key = process.env.RESEND_API_KEY?.trim() ?? "";
+  return Boolean(key) && !key.includes("your-resend-api-key");
+}

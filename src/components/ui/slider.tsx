@@ -34,7 +34,7 @@ export function Slider({
       disabled={disabled}
       onChange={(e) => onValueChange(Number(e.target.value))}
       style={{
-        background: `linear-gradient(to right, #4338ca 0%, #4338ca ${pct}%, #e2e8f0 ${pct}%, #e2e8f0 100%)`,
+        background: `linear-gradient(to right, var(--primary) 0%, var(--primary) ${pct}%, var(--border) ${pct}%, var(--border) 100%)`,
       }}
       className={cn(
         "h-2 w-full appearance-none rounded-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-50",

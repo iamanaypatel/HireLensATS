@@ -2,10 +2,17 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { AlertTriangle, Eye, FileText, Gauge, ScanSearch } from "lucide-react";
-import { ParsedResumeSchema, formatBytes } from "@/types/resume";
-import { ResumeDetailSheet } from "@/components/resumes/ResumeDetailSheet";
+import {
+  ArrowRight,
+  ArrowUpDown,
+  FileText,
+  Gauge,
+  ScanSearch,
+  Search,
+  Sparkles,
+} from "lucide-react";
 import { getScoreTone } from "@/components/resumes/ScoreBreakdownCard";
+import { ConfirmDeleteDialog } from "@/components/shared/ConfirmDeleteDialog";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,55 +24,101 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 
-export interface CandidateResumeListItem {
+export interface CandidateReportHistoryItem {
   id: string;
+  resume_id: string;
   file_name: string;
-  file_size_bytes: number;
-  processing_status: string;
-  error_message: string | null;
-  parsed_json: unknown;
+  overall_ats_score: number | null;
+  deterministic_score: number | null;
+  semantic_score: number | null;
+  audit_type: "General Audit" | "JD Match";
+  job_title: string | null;
+  status: string;
+  has_rewrites: boolean;
+  has_interview_prep: boolean;
   created_at: string;
-  latest_score?: number | null;
 }
 
 interface CandidateReportsClientProps {
-  resumes: CandidateResumeListItem[];
+  reports: CandidateReportHistoryItem[];
 }
 
 export function CandidateReportsClient({
-  resumes,
+  reports: initialReports,
 }: CandidateReportsClientProps) {
-  const [selectedId, setSelectedId] = React.useState<string | null>(null);
-  const [sheetOpen, setSheetOpen] = React.useState(false);
+  const [reports, setReports] =
+    React.useState<CandidateReportHistoryItem[]>(initialReports);
+  const [query, setQuery] = React.useState("");
+  const [sortBy, setSortBy] = React.useState<"date_desc" | "date_asc" | "score_desc" | "score_asc">("date_desc");
+
+  async function handleDeleteResume(resumeId: string) {
+    const res = await fetch(`/api/resumes/${resumeId}`, {
+      method: "DELETE",
+    });
+    const payload = (await res.json().catch(() => null)) as {
+      error?: string;
+    } | null;
+    if (!res.ok) {
+      throw new Error(payload?.error ?? "Failed to delete resume.");
+    }
+    setReports((prev) => prev.filter((r) => r.resume_id !== resumeId));
+  }
+
+  const filteredReports = React.useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = q
+      ? reports.filter(
+          (r) =>
+            r.file_name.toLowerCase().includes(q) ||
+            (r.job_title ?? "").toLowerCase().includes(q) ||
+            r.audit_type.toLowerCase().includes(q)
+        )
+      : [...reports];
+
+    list.sort((a, b) => {
+      if (sortBy === "date_desc") {
+        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      }
+      if (sortBy === "date_asc") {
+        return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+      }
+      const sa = Number(a.overall_ats_score ?? -1);
+      const sb = Number(b.overall_ats_score ?? -1);
+      return sortBy === "score_desc" ? sb - sa : sa - sb;
+    });
+
+    return list;
+  }, [reports, query, sortBy]);
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
-            Past Reports
+          <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+            Past Reports &amp; Studio History
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Revisit your uploaded resumes, hybrid ATS scores, and formatting
-            diagnostics.
+          <p className="mt-1 text-sm text-muted-foreground">
+            Open any audit in the AI Resume Studio for visual radar scores,
+            XYZ bullet rewrites, interview prep, and PDF export.
           </p>
         </div>
 
         <Button asChild className="w-fit">
           <Link href="/candidate/analyze">
             <ScanSearch className="h-4 w-4" />
-            Upload &amp; Score Resume
+            Analyze New Resume
           </Link>
         </Button>
       </div>
 
-      {resumes.length === 0 ? (
+      {reports.length === 0 ? (
         <EmptyState
           icon={FileText}
-          phaseLabel="No Uploads Yet"
-          title="Your ATS reports will appear here"
-          description="Upload a PDF or DOCX resume to inspect hybrid ATS scores, extracted skills, and formatting warnings."
+          phaseLabel="No Audits Yet"
+          title="Your AI Resume Studio reports will appear here"
+          description="Upload a PDF or DOCX resume to receive a hybrid ATS score, radar breakdown, XYZ bullet rewrites, and tailored interview questions."
           action={
             <Button asChild>
               <Link href="/candidate/analyze">
@@ -76,140 +129,145 @@ export function CandidateReportsClient({
           }
         />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {resumes.map((resume) => {
-            const parsedCheck = resume.parsed_json
-              ? ParsedResumeSchema.safeParse(resume.parsed_json)
-              : null;
-            const parsed = parsedCheck?.success ? parsedCheck.data : null;
-            const dateLabel = new Date(resume.created_at).toLocaleDateString(
-              undefined,
-              { year: "numeric", month: "short", day: "numeric" }
-            );
-            const scoreTone =
-              typeof resume.latest_score === "number"
-                ? getScoreTone(resume.latest_score)
-                : null;
+        <>
+          {/* Search & Sort Controls */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative w-full sm:max-w-sm">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search by file name, role, or audit type..."
+                className="pl-9"
+              />
+            </div>
 
-            return (
-              <Card key={resume.id} className="flex flex-col">
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <CardTitle className="truncate text-base">
-                        {parsed?.full_name || resume.file_name}
-                      </CardTitle>
-                      <CardDescription className="truncate font-mono text-xs mt-1">
-                        {resume.file_name} ·{" "}
-                        {formatBytes(resume.file_size_bytes)} · {dateLabel}
-                      </CardDescription>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      {typeof resume.latest_score === "number" && scoreTone ? (
-                        <Badge
-                          variant={scoreTone.badgeVariant}
-                          className="font-mono tabular-nums"
-                        >
-                          <Gauge className="h-3 w-3" />
-                          {Math.round(resume.latest_score)}
-                        </Badge>
-                      ) : (
+            <div className="flex items-center gap-2">
+              <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
+              <select
+                aria-label="Sort reports"
+                value={sortBy}
+                onChange={(e) =>
+                  setSortBy(e.target.value as typeof sortBy)
+                }
+                className="h-10 rounded-lg border border-input bg-card px-3 text-sm text-foreground shadow-2xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
+              >
+                <option value="date_desc">Newest first</option>
+                <option value="date_asc">Oldest first</option>
+                <option value="score_desc">Highest score first</option>
+                <option value="score_asc">Lowest score first</option>
+              </select>
+            </div>
+          </div>
+
+          {filteredReports.length === 0 ? (
+            <Card>
+              <CardContent className="py-10 text-center text-sm text-muted-foreground">
+                No reports match &ldquo;{query}&rdquo;.
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
+              {filteredReports.map((item) => {
+                const score = Number(item.overall_ats_score ?? 0);
+                const hasScore = typeof item.overall_ats_score === "number";
+                const tone = hasScore ? getScoreTone(score) : null;
+                const dateLabel = new Date(item.created_at).toLocaleDateString(
+                  undefined,
+                  { year: "numeric", month: "short", day: "numeric" }
+                );
+
+                return (
+                  <Card key={item.id} className="flex flex-col hover:border-primary/40 hover:shadow-md transition-all">
+                    <CardHeader className="pb-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <CardTitle className="truncate text-base">
+                            {item.file_name}
+                          </CardTitle>
+                          <CardDescription className="mt-1 text-xs">
+                            {dateLabel}
+                            {item.job_title ? ` · ${item.job_title}` : ""}
+                          </CardDescription>
+                        </div>
+
+                        {hasScore && tone ? (
+                          <Badge
+                            variant={tone.badgeVariant}
+                            className="font-mono text-xs tabular-nums shrink-0"
+                          >
+                            <Gauge className="h-3 w-3" />
+                            {Math.round(score)} / 100
+                          </Badge>
+                        ) : (
+                          <Badge variant="secondary" className="shrink-0">
+                            {item.status}
+                          </Badge>
+                        )}
+                      </div>
+                    </CardHeader>
+
+                    <CardContent className="flex-1 space-y-3">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <Badge
                           variant={
-                            resume.processing_status === "completed"
-                              ? "success"
-                              : resume.processing_status === "failed"
-                                ? "destructive"
-                                : "secondary"
+                            item.audit_type === "JD Match"
+                              ? "default"
+                              : "outline"
                           }
+                          className="text-[11px]"
                         >
-                          {resume.processing_status}
+                          {item.audit_type}
                         </Badge>
-                      )}
-                    </div>
-                  </div>
-                </CardHeader>
-
-                <CardContent className="flex-1 space-y-3">
-                  {resume.processing_status === "failed" ? (
-                    <p className="text-xs text-rose-700">
-                      {resume.error_message || "Processing failed."}
-                    </p>
-                  ) : parsed ? (
-                    <>
-                      <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <Badge
-                          variant={
-                            parsed.parse_confidence === "high"
-                              ? "success"
-                              : parsed.parse_confidence === "medium"
-                                ? "warning"
-                                : "destructive"
-                          }
-                        >
-                          {parsed.parse_confidence} confidence
+                        <Badge variant="secondary" className="text-[11px] capitalize">
+                          {item.status}
                         </Badge>
-                        {parsed.formatting_warnings.length > 0 ? (
-                          <span className="inline-flex items-center gap-1 text-amber-700">
-                            <AlertTriangle className="h-3.5 w-3.5" />
-                            {parsed.formatting_warnings.length} warning
-                            {parsed.formatting_warnings.length === 1 ? "" : "s"}
-                          </span>
+                        {item.has_rewrites ? (
+                          <Badge variant="success" className="text-[10px]">
+                            <Sparkles className="h-2.5 w-2.5" />
+                            Rewrites Ready
+                          </Badge>
+                        ) : null}
+                        {item.has_interview_prep ? (
+                          <Badge variant="success" className="text-[10px]">
+                            Prep Ready
+                          </Badge>
                         ) : null}
                       </div>
 
-                      {parsed.hard_skills.length > 0 ? (
-                        <div className="flex flex-wrap gap-1.5">
-                          {parsed.hard_skills.slice(0, 7).map((skill) => (
-                            <Badge
-                              key={skill}
-                              variant="outline"
-                              className="text-[11px]"
-                            >
-                              {skill}
-                            </Badge>
-                          ))}
-                          {parsed.hard_skills.length > 7 ? (
-                            <Badge variant="secondary" className="text-[11px]">
-                              +{parsed.hard_skills.length - 7}
-                            </Badge>
-                          ) : null}
+                      {hasScore ? (
+                        <div className="flex items-center gap-3 text-xs text-muted-foreground font-mono tabular-nums">
+                          <span>
+                            Det: {Number(item.deterministic_score ?? 0).toFixed(0)}
+                          </span>
+                          <span>·</span>
+                          <span>
+                            Sem: {Number(item.semantic_score ?? 0).toFixed(0)}
+                          </span>
                         </div>
                       ) : null}
-                    </>
-                  ) : (
-                    <p className="text-xs text-slate-400">
-                      Waiting to finish processing...
-                    </p>
-                  )}
-                </CardContent>
+                    </CardContent>
 
-                <CardFooter className="border-t border-slate-100 pt-3.5">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="w-full"
-                    onClick={() => {
-                      setSelectedId(resume.id);
-                      setSheetOpen(true);
-                    }}
-                  >
-                    <Eye className="h-3.5 w-3.5" />
-                    Inspect Score &amp; Resume
-                  </Button>
-                </CardFooter>
-              </Card>
-            );
-          })}
-        </div>
+                    <CardFooter className="flex items-center gap-2 border-t border-border pt-3.5">
+                      <Button asChild size="sm" className="flex-1 justify-between">
+                        <Link href={`/candidate/reports/${item.id}`}>
+                          <span>Open Studio</span>
+                          <ArrowRight className="h-4 w-4" />
+                        </Link>
+                      </Button>
+                      <ConfirmDeleteDialog
+                        triggerVariant="outline"
+                        triggerSize="icon"
+                        onConfirm={() => handleDeleteResume(item.resume_id)}
+                      />
+                    </CardFooter>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </>
       )}
-
-      <ResumeDetailSheet
-        resumeId={selectedId}
-        open={sheetOpen}
-        onOpenChange={setSheetOpen}
-      />
     </div>
   );
 }

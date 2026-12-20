@@ -8,6 +8,8 @@ import {
   ArrowRight,
   Briefcase,
   CheckCircle2,
+  Eye,
+  EyeOff,
   Loader2,
   UserCheck,
 } from "lucide-react";
@@ -38,6 +40,7 @@ export function SignupForm() {
   const [companyName, setCompanyName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const [showPassword, setShowPassword] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [verificationSent, setVerificationSent] = React.useState(false);
@@ -96,21 +99,23 @@ export function SignupForm() {
 
   if (verificationSent) {
     return (
-      <Card className="border-emerald-200 shadow-[0_8px_24px_-12px_rgb(5_150_105/0.18)]">
+      <Card className="border-emerald-200 dark:border-emerald-500/30 shadow-lg">
         <CardHeader className="items-center text-center">
-          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <CardTitle className="text-xl">Check your email</CardTitle>
           <CardDescription>
             We sent a verification link to{" "}
-            <span className="font-medium text-slate-900">{email}</span>. Click
-            it to activate your{" "}
-            <span className="font-medium capitalize text-slate-900">{role}</span>{" "}
+            <span className="font-semibold text-foreground">{email}</span>.
+            Click it to activate your{" "}
+            <span className="font-semibold capitalize text-foreground">
+              {role}
+            </span>{" "}
             workspace.
           </CardDescription>
         </CardHeader>
-        <CardFooter className="justify-center border-t border-slate-100 pt-5">
+        <CardFooter className="justify-center border-t border-border/70 pt-5">
           <Button variant="outline" asChild>
             <Link href="/login">Return to sign in</Link>
           </Button>
@@ -120,14 +125,14 @@ export function SignupForm() {
   }
 
   return (
-    <Card className="border-slate-200 shadow-[0_8px_24px_-12px_rgb(15_23_42/0.12)]">
+    <Card className="border-border shadow-[0_8px_30px_-14px_rgba(15,23,42,0.12)] dark:shadow-none">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl tracking-tight">
+        <CardTitle className="text-2xl font-bold tracking-tight">
           Create your account
         </CardTitle>
         <CardDescription>
-          Choose your workspace role. Your role determines data access and
-          dashboard features.
+          Choose your workspace role to unlock tailored tools and strict data
+          isolation.
         </CardDescription>
       </CardHeader>
 
@@ -135,7 +140,7 @@ export function SignupForm() {
         {error ? (
           <div
             role="alert"
-            className="mb-5 flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs leading-relaxed text-rose-700"
+            className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs leading-relaxed text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -143,10 +148,14 @@ export function SignupForm() {
         ) : null}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Explicit Role Selection */}
+          {/* Rich Role Selection Cards */}
           <div className="space-y-2">
             <Label>Select your role</Label>
-            <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Account role">
+            <div
+              className="grid grid-cols-2 gap-3"
+              role="radiogroup"
+              aria-label="Account role"
+            >
               <button
                 type="button"
                 role="radio"
@@ -155,25 +164,25 @@ export function SignupForm() {
                 className={cn(
                   "flex flex-col items-start rounded-xl border p-3.5 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   role === "candidate"
-                    ? "border-emerald-500 bg-emerald-50/70 ring-1 ring-emerald-500/40"
-                    : "border-border bg-white hover:border-slate-300 hover:bg-slate-50"
+                    ? "border-emerald-500 bg-emerald-50/70 ring-1 ring-emerald-500/30 dark:bg-emerald-500/12"
+                    : "border-border bg-card hover:bg-muted/50"
                 )}
               >
                 <span
                   className={cn(
                     "mb-2 flex h-8 w-8 items-center justify-center rounded-lg border",
                     role === "candidate"
-                      ? "border-emerald-200 bg-white text-emerald-700"
-                      : "border-slate-200 bg-slate-50 text-slate-500"
+                      ? "border-emerald-200 bg-card text-emerald-600 dark:border-emerald-500/30 dark:text-emerald-300"
+                      : "border-border bg-muted text-muted-foreground"
                   )}
                 >
                   <UserCheck className="h-4 w-4" />
                 </span>
-                <span className="text-sm font-semibold text-slate-900">
+                <span className="text-sm font-semibold text-foreground">
                   Candidate
                 </span>
-                <span className="mt-0.5 text-[11px] leading-snug text-slate-500">
-                  Resume audit &amp; interview prep
+                <span className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
+                  Resume audit &amp; XYZ rewrites
                 </span>
               </button>
 
@@ -185,24 +194,24 @@ export function SignupForm() {
                 className={cn(
                   "flex flex-col items-start rounded-xl border p-3.5 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   role === "recruiter"
-                    ? "border-primary bg-indigo-50/70 ring-1 ring-primary/40"
-                    : "border-border bg-white hover:border-slate-300 hover:bg-slate-50"
+                    ? "border-primary bg-primary/8 ring-1 ring-primary/30 dark:bg-indigo-500/12"
+                    : "border-border bg-card hover:bg-muted/50"
                 )}
               >
                 <span
                   className={cn(
                     "mb-2 flex h-8 w-8 items-center justify-center rounded-lg border",
                     role === "recruiter"
-                      ? "border-indigo-200 bg-white text-primary"
-                      : "border-slate-200 bg-slate-50 text-slate-500"
+                      ? "border-indigo-200 bg-card text-primary dark:border-indigo-500/30 dark:text-indigo-300"
+                      : "border-border bg-muted text-muted-foreground"
                   )}
                 >
                   <Briefcase className="h-4 w-4" />
                 </span>
-                <span className="text-sm font-semibold text-slate-900">
+                <span className="text-sm font-semibold text-foreground">
                   Recruiter
                 </span>
-                <span className="mt-0.5 text-[11px] leading-snug text-slate-500">
+                <span className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
                   Bulk 50+ ATS shortlisting
                 </span>
               </button>
@@ -260,21 +269,36 @@ export function SignupForm() {
 
           <div className="space-y-2">
             <Label htmlFor="signup-password">Password</Label>
-            <Input
-              id="signup-password"
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              placeholder="Minimum 8 characters"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              minLength={8}
-              required
-              disabled={loading}
-            />
+            <div className="relative">
+              <Input
+                id="signup-password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                placeholder="Minimum 8 characters"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                minLength={8}
+                required
+                disabled={loading}
+                className="pr-10"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((p) => !p)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
           </div>
 
-          <Button type="submit" className="w-full" disabled={loading}>
+          <Button type="submit" className="w-full" size="lg" disabled={loading}>
             {loading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -290,7 +314,7 @@ export function SignupForm() {
         </form>
       </CardContent>
 
-      <CardFooter className="flex flex-col gap-2 border-t border-slate-100 pt-5 text-center text-sm text-slate-600">
+      <CardFooter className="flex flex-col gap-2 border-t border-border/70 pt-5 text-center text-sm text-muted-foreground">
         <p>
           Already have an account?{" "}
           <Link

@@ -148,8 +148,8 @@ export function ResumeDetailSheet({
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer",
                     tab === item.id
-                      ? "bg-indigo-50 text-indigo-800 border border-indigo-200"
-                      : "text-slate-600 hover:bg-slate-100"
+                      ? "bg-indigo-50 text-indigo-800 border border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-200 dark:border-indigo-500/30"
+                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                   )}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -175,17 +175,17 @@ export function ResumeDetailSheet({
 
         <div className="mt-5">
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-16 text-slate-500">
+            <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
               <Loader2 className="h-6 w-6 animate-spin text-primary" />
               <p className="mt-2 text-sm">Loading resume report...</p>
             </div>
           ) : error ? (
-            <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+            <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
           ) : !detail ? null : detail.resume.processing_status === "failed" ? (
-            <div className="space-y-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+            <div className="space-y-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
               <p className="font-semibold">Processing failed</p>
               <p className="text-xs">
                 {detail.resume.error_message ||
@@ -201,16 +201,16 @@ export function ResumeDetailSheet({
                 fileName={detail.resume.file_name}
               />
             ) : (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-muted-foreground">
                 No structured JSON available yet for this resume.
               </p>
             )
           ) : tab === "raw" ? (
-            <pre className="max-h-[65vh] overflow-auto whitespace-pre-wrap rounded-xl border border-border bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-700">
+            <pre className="max-h-[65vh] overflow-auto whitespace-pre-wrap rounded-xl border border-border bg-muted/50 p-4 font-mono text-xs leading-relaxed text-foreground/85">
               {detail.resume.raw_text || "No raw text extracted."}
             </pre>
           ) : (
-            <pre className="max-h-[65vh] overflow-auto rounded-xl border border-border bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-100">
+            <pre className="max-h-[65vh] overflow-auto rounded-xl border border-border bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-100">
               {JSON.stringify(
                 {
                   analysis_report: detail.report,

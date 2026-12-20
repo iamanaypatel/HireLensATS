@@ -101,13 +101,13 @@ export function WeightSliders({
     value.weight_education;
 
   return (
-    <div className="space-y-4 rounded-xl border border-border bg-slate-50/70 p-4">
+    <div className="space-y-4 rounded-xl border border-border bg-muted/45 p-4">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-700">
+          <p className="text-xs font-semibold uppercase tracking-wide text-foreground">
             Scoring Weights
           </p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-muted-foreground">
             Adjust sliders — remaining weights rebalance automatically to 100%.
           </p>
         </div>
@@ -125,7 +125,7 @@ export function WeightSliders({
             <div className="flex items-center justify-between">
               <Label
                 htmlFor={`slider-${field.key}`}
-                className="text-xs text-slate-700"
+                className="text-xs text-foreground/85"
               >
                 {field.label}
               </Label>
@@ -148,11 +148,11 @@ export function WeightSliders({
         ))}
       </div>
 
-      <div className="border-t border-slate-200/80 pt-3.5 space-y-1.5">
+      <div className="border-t border-border pt-3.5 space-y-1.5">
         <div className="flex items-center justify-between">
           <Label
             htmlFor="slider-auto-cutoff"
-            className="text-xs font-semibold text-slate-700"
+            className="text-xs font-semibold text-foreground"
           >
             Auto-Shortlist Cutoff Score
           </Label>
@@ -171,9 +171,9 @@ export function WeightSliders({
             onChange({ ...value, auto_shortlist_cutoff: Math.round(val) })
           }
         />
-        <p className="text-[11px] text-slate-500">
+        <p className="text-[11px] text-muted-foreground">
           Resumes scoring at or above this threshold are automatically marked{" "}
-          <span className="font-medium text-emerald-700">Shortlisted</span>.
+          <span className="font-medium text-emerald-600 dark:text-emerald-400">Shortlisted</span>.
         </p>
       </div>
     </div>

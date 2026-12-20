@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Providers } from "@/components/shared/Providers";
 import "./globals.css";
 
-const inter = Inter({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-plus-jakarta",
   display: "swap",
 });
 
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s | HireLens ATS",
   },
   description:
-    "Dual-mode B2B SaaS ATS platform for candidates and recruiters. Built for hybrid rule-based + pgvector semantic matching on Vercel Hobby, Supabase Free Tier, and Gemini API.",
+    "Screen 50+ resumes in seconds with hybrid AI + pgvector semantic matching. Dual-mode B2B SaaS ATS platform for recruiters and candidates.",
 };
 
 export default function RootLayout({
@@ -29,9 +31,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}
+    >
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
