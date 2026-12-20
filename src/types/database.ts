@@ -435,6 +435,27 @@ export type Database = {
           },
         ];
       };
+      guest_scans: {
+        Row: {
+          id: string;
+          guest_token_hash: string;
+          ip_hash: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          guest_token_hash: string;
+          ip_hash: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          guest_token_hash?: string;
+          ip_hash?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {

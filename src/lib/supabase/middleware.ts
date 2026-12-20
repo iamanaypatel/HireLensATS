@@ -28,6 +28,16 @@ function redirectWithCookies(
 
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
+
+  // Explicitly public guest scan routes (never redirect to /login).
+  const isPublicGuestApi =
+    pathname === "/api/guest/quota" || pathname === "/api/guest/analyze";
+  const isPublicGuestPage = pathname === "/try" || pathname.startsWith("/try/");
+
+  if (isPublicGuestApi || isPublicGuestPage) {
+    return NextResponse.next({ request });
+  }
+
   const isCandidateRoute = pathname === "/candidate" || pathname.startsWith("/candidate/");
   const isRecruiterRoute = pathname === "/recruiter" || pathname.startsWith("/recruiter/");
   const isProtectedRoute = isCandidateRoute || isRecruiterRoute;

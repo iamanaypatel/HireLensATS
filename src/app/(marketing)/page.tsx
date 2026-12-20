@@ -117,9 +117,9 @@ export default function LandingPage() {
 
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Button size="lg" asChild className="w-full sm:w-auto">
-                  <Link href="/signup?role=recruiter">
-                    <Briefcase className="h-4 w-4" aria-hidden="true" />
-                    Screen 50+ Resumes
+                  <Link href="/try">
+                    <Sparkles className="h-4 w-4" aria-hidden="true" />
+                    Try 2 Free Scans
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </Button>
@@ -129,12 +129,26 @@ export default function LandingPage() {
                   asChild
                   className="w-full sm:w-auto"
                 >
+                  <Link href="/signup?role=recruiter">
+                    <Briefcase className="h-4 w-4" aria-hidden="true" />
+                    Screen 50+ Resumes
+                  </Link>
+                </Button>
+                <Button
+                  size="lg"
+                  variant="ghost"
+                  asChild
+                  className="w-full sm:w-auto"
+                >
                   <Link href="/signup?role=candidate">
                     <UserCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                     Analyze My Resume
                   </Link>
                 </Button>
               </div>
+              <p className="mt-3 text-xs text-muted-foreground">
+                No login required for guest scans · Files analyzed in memory and never stored.
+              </p>
             </div>
 
             {/* Interactive Live-Style Product Preview */}
@@ -467,6 +481,7 @@ export default function LandingPage() {
             <div className="space-y-2.5 text-xs">
               <p className="font-semibold text-foreground">Workspaces</p>
               <ul className="space-y-2 text-muted-foreground">
+                <li><Link href="/try" className="hover:text-foreground">Try 2 Free Scans</Link></li>
                 <li><Link href="/signup?role=recruiter" className="hover:text-foreground">Recruiter Hub</Link></li>
                 <li><Link href="/signup?role=candidate" className="hover:text-foreground">Candidate Studio</Link></li>
                 <li><Link href="/login" className="hover:text-foreground">Sign In</Link></li>

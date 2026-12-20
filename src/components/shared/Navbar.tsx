@@ -15,10 +15,10 @@ import { AppLogo } from "@/components/shared/AppLogo";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 
 const NAV_LINKS = [
+  { href: "/try", label: "Try Free" },
   { href: "#features", label: "Features" },
   { href: "#how-it-works", label: "How It Works" },
   { href: "#for-recruiters", label: "For Recruiters" },
-  { href: "#for-candidates", label: "For Candidates" },
 ];
 
 export function Navbar() {
