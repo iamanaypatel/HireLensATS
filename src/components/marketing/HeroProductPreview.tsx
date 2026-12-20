@@ -10,6 +10,7 @@ import {
   Star,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { ScoreLensGauge } from "@/components/shared/ScoreLensGauge";
 import { cn } from "@/lib/utils";
 
 const MOCK_CANDIDATES = [
@@ -51,74 +52,17 @@ const MOCK_CANDIDATES = [
   },
 ];
 
-function MiniScoreRing({ score }: { score: number }) {
-  const color =
-    score >= 75
-      ? "stroke-emerald-500"
-      : score >= 50
-        ? "stroke-amber-500"
-        : "stroke-rose-500";
-  const text =
-    score >= 75
-      ? "text-emerald-600 dark:text-emerald-400"
-      : score >= 50
-        ? "text-amber-600 dark:text-amber-400"
-        : "text-rose-600 dark:text-rose-400";
-  const r = 17;
-  const c = 2 * Math.PI * r;
-  const offset = c - (score / 100) * c;
-
-  return (
-    <div className="relative flex h-11 w-11 shrink-0 items-center justify-center">
-      <svg className="h-11 w-11 -rotate-90" viewBox="0 0 42 42" aria-hidden="true">
-        <circle
-          cx="21"
-          cy="21"
-          r={r}
-          fill="none"
-          strokeWidth="3.5"
-          className="stroke-slate-200 dark:stroke-white/10"
-        />
-        <motion.circle
-          cx="21"
-          cy="21"
-          r={r}
-          fill="none"
-          strokeWidth="3.5"
-          strokeLinecap="round"
-          strokeDasharray={c}
-          initial={{ strokeDashoffset: c }}
-          animate={{ strokeDashoffset: offset }}
-          transition={{ duration: 0.9, ease: "easeOut" }}
-          className={color}
-        />
-      </svg>
-      <span
-        className={cn(
-          "absolute font-mono text-[11px] font-bold tabular-nums",
-          text
-        )}
-      >
-        {score}
-      </span>
-    </div>
-  );
-}
-
 export function HeroProductPreview() {
   const [blind, setBlind] = React.useState(false);
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.55, delay: 0.15, ease: "easeOut" }}
+      transition={{ duration: 0.45, delay: 0.1, ease: "easeOut" }}
       className="mx-auto mt-14 max-w-4xl"
     >
-      <div className="relative rounded-2xl border border-border bg-card/70 p-2 shadow-[0_24px_64px_-24px_rgba(15,23,42,0.22)] backdrop-blur-xl dark:shadow-[0_24px_72px_-24px_rgba(0,0,0,0.75)] sm:p-3">
-        {/* Top subtle glow line */}
-        <div className="pointer-events-none absolute inset-x-10 -top-px h-px bg-gradient-to-r from-transparent via-indigo-500/70 to-transparent" />
-
+      <div className="relative rounded-2xl border border-border bg-card/80 p-2 shadow-sm sm:p-3">
         <div className="overflow-hidden rounded-xl border border-border bg-card">
           {/* Mock App Chrome Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/50 px-4 py-3">
@@ -143,9 +87,9 @@ export function HeroProductPreview() {
               type="button"
               onClick={() => setBlind((b) => !b)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition-all cursor-pointer",
+                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 blind
-                  ? "border-primary bg-primary text-primary-foreground shadow-sm shadow-indigo-500/30"
+                  ? "border-primary bg-primary text-primary-foreground shadow-2xs"
                   : "border-border bg-card text-foreground hover:bg-muted"
               )}
             >
@@ -170,7 +114,7 @@ export function HeroProductPreview() {
                   <span className="w-6 shrink-0 font-mono text-xs font-semibold text-muted-foreground">
                     #{idx + 1}
                   </span>
-                  <MiniScoreRing score={cand.score} />
+                  <ScoreLensGauge score={cand.score} size="xs" />
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="truncate text-sm font-semibold text-foreground">

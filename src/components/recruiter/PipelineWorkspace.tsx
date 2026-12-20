@@ -42,11 +42,11 @@ import { CandidateDetailDrawer } from "@/components/recruiter/CandidateDetailDra
 import { CandidateComparisonModal } from "@/components/recruiter/CandidateComparisonModal";
 import { EmailComposerModal } from "@/components/recruiter/EmailComposerModal";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { ScoreLensGauge } from "@/components/shared/ScoreLensGauge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
@@ -1106,28 +1106,27 @@ export function PipelineWorkspace({
                             </button>
                           </td>
                           <td className={cn("px-3", cellPad)}>
-                            <div className="flex items-center gap-2.5 min-w-[130px]">
-                              <span
-                                className={cn(
-                                  "w-8 font-mono text-xs font-bold tabular-nums",
-                                  tone.text
-                                )}
-                              >
-                                {Math.round(overall)}
-                              </span>
-                              <div className="w-16">
-                                <Progress
-                                  value={overall}
-                                  className="h-1.5"
-                                  indicatorClassName={tone.bar}
-                                />
+                            <div className="flex items-center gap-2 min-w-[100px]">
+                              <ScoreLensGauge score={overall} size="xs" />
+                              <div className="flex flex-col leading-tight">
+                                <span
+                                  className={cn(
+                                    "font-mono text-[11px] font-semibold",
+                                    tone.text
+                                  )}
+                                >
+                                  {tone.label}
+                                </span>
+                                {candidate.report.is_auto_shortlisted ? (
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
+                                    <Star
+                                      className="h-2.5 w-2.5 shrink-0 fill-current"
+                                      aria-hidden="true"
+                                    />
+                                    Shortlisted
+                                  </span>
+                                ) : null}
                               </div>
-                              {candidate.report.is_auto_shortlisted ? (
-                                <Star
-                                  className="h-3.5 w-3.5 shrink-0 fill-emerald-500 text-emerald-500"
-                                  aria-label="Auto-shortlisted"
-                                />
-                              ) : null}
                             </div>
                           </td>
                           <td
@@ -1273,7 +1272,7 @@ export function PipelineWorkspace({
                       }
                     }}
                     className={cn(
-                      "flex w-[280px] shrink-0 flex-col rounded-2xl border border-t-4 bg-muted/50 transition-all duration-150",
+                      "flex w-[280px] shrink-0 flex-col rounded-2xl border border-t-4 bg-muted/50 transition-[border-color,background-color,box-shadow] duration-150",
                       meta.headerBorder,
                       isDropTarget
                         ? "border-primary bg-primary/[0.06] ring-2 ring-primary/35"
@@ -1322,7 +1321,7 @@ export function PipelineWorkspace({
                               setDragOverStage(null);
                             }}
                             className={cn(
-                              "rounded-xl border border-border bg-card p-3.5 shadow-2xs space-y-2.5 cursor-grab active:cursor-grabbing hover:border-indigo-400/60 hover:shadow-sm transition-all",
+                              "rounded-xl border border-border bg-card p-3.5 shadow-2xs space-y-2.5 cursor-grab active:cursor-grabbing hover:border-primary/50 hover:shadow-sm transition-[border-color,box-shadow]",
                               draggingReportId === candidate.report.id &&
                                 "opacity-40 scale-[0.98]"
                             )}

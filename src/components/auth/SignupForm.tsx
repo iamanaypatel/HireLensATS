@@ -162,7 +162,7 @@ export function SignupForm() {
                 aria-checked={role === "candidate"}
                 onClick={() => setRole("candidate")}
                 className={cn(
-                  "flex flex-col items-start rounded-xl border p-3.5 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex flex-col items-start rounded-xl border p-3.5 text-left transition-[border-color,background-color,box-shadow] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   role === "candidate"
                     ? "border-emerald-500 bg-emerald-50/70 ring-1 ring-emerald-500/30 dark:bg-emerald-500/12"
                     : "border-border bg-card hover:bg-muted/50"
@@ -192,7 +192,7 @@ export function SignupForm() {
                 aria-checked={role === "recruiter"}
                 onClick={() => setRole("recruiter")}
                 className={cn(
-                  "flex flex-col items-start rounded-xl border p-3.5 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex flex-col items-start rounded-xl border p-3.5 text-left transition-[border-color,background-color,box-shadow] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   role === "recruiter"
                     ? "border-primary bg-primary/8 ring-1 ring-primary/30 dark:bg-indigo-500/12"
                     : "border-border bg-card hover:bg-muted/50"
@@ -257,6 +257,7 @@ export function SignupForm() {
               name="email"
               type="email"
               autoComplete="email"
+              spellCheck={false}
               placeholder={
                 role === "recruiter" ? "hiring@company.com" : "you@example.com"
               }
@@ -287,7 +288,7 @@ export function SignupForm() {
                 type="button"
                 onClick={() => setShowPassword((p) => !p)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" />
@@ -302,7 +303,7 @@ export function SignupForm() {
             {loading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Creating account...
+                Creating account…
               </>
             ) : (
               <>

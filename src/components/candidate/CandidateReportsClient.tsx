@@ -178,7 +178,7 @@ export function CandidateReportsClient({
                 );
 
                 return (
-                  <Card key={item.id} className="flex flex-col hover:border-primary/40 hover:shadow-md transition-all">
+                  <Card key={item.id} className="flex flex-col transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-sm">
                     <CardHeader className="pb-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">

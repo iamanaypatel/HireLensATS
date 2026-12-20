@@ -272,9 +272,10 @@ export function EditJobDialog({ job, onUpdated }: EditJobDialogProps) {
                         onClick={() =>
                           setMustHaveSkills((p) => p.filter((s) => s !== skill))
                         }
-                        className="ml-1 rounded-full p-0.5 hover:bg-indigo-200/70 dark:hover:bg-indigo-500/30 cursor-pointer"
+                        aria-label={`Remove ${skill}`}
+                        className="ml-1 rounded-full p-0.5 hover:bg-indigo-200/70 dark:hover:bg-indigo-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                       >
-                        <X className="h-3 w-3" />
+                        <X className="h-3 w-3" aria-hidden="true" />
                       </button>
                     </Badge>
                   ))}
@@ -325,9 +326,10 @@ export function EditJobDialog({ job, onUpdated }: EditJobDialogProps) {
                             p.filter((s) => s !== skill)
                           )
                         }
-                        className="ml-1 rounded-full p-0.5 hover:bg-slate-300/70 dark:hover:bg-white/15 cursor-pointer"
+                        aria-label={`Remove ${skill}`}
+                        className="ml-1 rounded-full p-0.5 hover:bg-slate-300/70 dark:hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                       >
-                        <X className="h-3 w-3" />
+                        <X className="h-3 w-3" aria-hidden="true" />
                       </button>
                     </Badge>
                   ))}

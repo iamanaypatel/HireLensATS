@@ -780,7 +780,7 @@ export function BulkUploadClient({
           }
         }}
         className={cn(
-          "relative rounded-2xl border-2 border-dashed p-10 text-center transition-all duration-200",
+          "relative rounded-2xl border-2 border-dashed p-10 text-center transition-[transform,border-color,background-color,box-shadow] duration-200",
           isDragging
             ? "scale-[1.01] border-primary bg-indigo-50/70 ring-4 ring-primary/15 shadow-lg dark:bg-indigo-500/10 dark:ring-primary/20"
             : "border-border bg-card hover:border-primary/50 hover:bg-muted/40",
@@ -971,22 +971,22 @@ export function BulkUploadClient({
                   return (
                     <>
                       <div
-                        className="h-full bg-emerald-500 transition-all duration-300"
+                        className="h-full bg-emerald-500 transition-[width] duration-300"
                         style={{ width: `${donePct}%` }}
                         title={`Done: ${completedCount}`}
                       />
                       <div
-                        className="h-full bg-indigo-500 transition-all duration-300"
+                        className="h-full bg-indigo-500 transition-[width] duration-300"
                         style={{ width: `${(scoringNow / total) * 100}%` }}
                         title={`Scoring: ${scoringNow}`}
                       />
                       <div
-                        className="h-full bg-amber-500 transition-all duration-300"
+                        className="h-full bg-amber-500 transition-[width] duration-300"
                         style={{ width: `${(parsingNow / total) * 100}%` }}
                         title={`Parsing: ${parsingNow}`}
                       />
                       <div
-                        className="h-full bg-rose-500 transition-all duration-300"
+                        className="h-full bg-rose-500 transition-[width] duration-300"
                         style={{ width: `${failedPct}%` }}
                         title={`Failed: ${failedParseCount}`}
                       />

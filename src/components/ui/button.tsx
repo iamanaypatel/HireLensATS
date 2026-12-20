@@ -4,18 +4,18 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer active:scale-[0.985]",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-[color,background-color,border-color,transform,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer active:scale-[0.985]",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-sm shadow-indigo-500/20 hover:bg-indigo-600 dark:hover:bg-indigo-500",
+          "bg-primary text-primary-foreground shadow-2xs hover:bg-indigo-900 dark:hover:bg-indigo-300",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-xs hover:bg-rose-600 dark:hover:bg-rose-500",
+          "bg-destructive text-destructive-foreground shadow-2xs hover:bg-rose-800 dark:hover:bg-rose-400",
         outline:
-          "border border-border bg-card text-foreground shadow-2xs hover:bg-muted/80 hover:border-slate-300 dark:hover:border-white/15",
+          "border border-border bg-card text-foreground shadow-2xs hover:bg-muted hover:border-lens-rim",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-slate-200/80 dark:hover:bg-white/10",
+          "bg-secondary text-secondary-foreground hover:bg-muted/80 border border-border/60",
         ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },

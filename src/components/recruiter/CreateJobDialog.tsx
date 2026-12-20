@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AlertCircle, Loader2, Plus, Sparkles, X } from "lucide-react";
+import { AlertCircle, ChevronDown, Loader2, Plus, Sparkles, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { Job } from "@/types/database";
 import type { GeneratedJd } from "@/types/recruiter";
@@ -57,6 +57,7 @@ export function CreateJobDialog({
   const [minYears, setMinYears] = React.useState("2");
   const [educationReq, setEducationReq] = React.useState("");
   const [weights, setWeights] = React.useState<WeightValues>(DEFAULT_WEIGHTS);
+  const [showAdvancedWeights, setShowAdvancedWeights] = React.useState(false);
   const [experienceLevel, setExperienceLevel] = React.useState("Mid-level");
   const [roughKeywords, setRoughKeywords] = React.useState("");
   const [generatingJd, setGeneratingJd] = React.useState(false);
@@ -151,6 +152,7 @@ export function CreateJobDialog({
       setAiNotice(
         "AI populated description, skills, requirements & recommended weights. Review before saving."
       );
+      setShowAdvancedWeights(true);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to generate JD with AI."
@@ -478,11 +480,36 @@ export function CreateJobDialog({
             </div>
           </div>
 
-          <WeightSliders
-            value={weights}
-            onChange={setWeights}
-            disabled={loading}
-          />
+          <div className="space-y-3 rounded-xl border border-border bg-muted/35 p-3">
+            <button
+              type="button"
+              aria-expanded={showAdvancedWeights}
+              onClick={() => setShowAdvancedWeights((prev) => !prev)}
+              className="flex w-full items-center justify-between gap-2 text-left text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md cursor-pointer"
+            >
+              <span>
+                Advanced Scoring Weights
+                <span className="ml-2 font-mono font-normal text-muted-foreground tabular-nums">
+                  {weights.weight_skills}/{weights.weight_experience}/
+                  {weights.weight_projects}/{weights.weight_education} · Cutoff ≥{" "}
+                  {weights.auto_shortlist_cutoff}
+                </span>
+              </span>
+              <ChevronDown
+                aria-hidden="true"
+                className={`h-4 w-4 text-muted-foreground transition-transform duration-150 ${
+                  showAdvancedWeights ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+            {showAdvancedWeights ? (
+              <WeightSliders
+                value={weights}
+                onChange={setWeights}
+                disabled={loading}
+              />
+            ) : null}
+          </div>
 
           <DialogFooter className="pt-2">
             <Button

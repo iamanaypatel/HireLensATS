@@ -59,7 +59,7 @@ export function StatCard({
   const styles = toneStyles[tone];
 
   return (
-    <Card className="group transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300/70 hover:shadow-md dark:hover:border-indigo-500/35">
+    <Card className="group transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-sm">
       <CardContent className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-1.5">

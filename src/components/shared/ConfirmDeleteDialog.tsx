@@ -67,13 +67,14 @@ export function ConfirmDeleteDialog({
           variant={triggerVariant}
           size={triggerSize}
           disabled={disabled}
+          aria-label={triggerSize === "icon" ? triggerLabel : undefined}
           className={
             triggerVariant === "outline"
               ? "text-rose-600 border-rose-200 hover:bg-rose-50 hover:text-rose-700 dark:text-rose-400 dark:border-rose-500/30 dark:hover:bg-rose-500/10 dark:hover:text-rose-300"
               : undefined
           }
         >
-          <Trash2 className="h-3.5 w-3.5" />
+          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
           {triggerSize !== "icon" ? triggerLabel : null}
         </Button>
       </DialogTrigger>

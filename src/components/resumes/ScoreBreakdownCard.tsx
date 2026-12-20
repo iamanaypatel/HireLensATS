@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -11,6 +10,7 @@ import {
   XCircle,
 } from "lucide-react";
 import type { AnalysisReport } from "@/types/database";
+import { ScoreLensGauge } from "@/components/shared/ScoreLensGauge";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -61,68 +61,6 @@ export function getScoreTone(score: number): {
     ringBg:
       "bg-rose-50/70 border-rose-200 dark:bg-rose-500/10 dark:border-rose-500/25",
   };
-}
-
-function ScoreRing({ score }: { score: number }) {
-  const clamped = Math.max(0, Math.min(100, score));
-  const tone = getScoreTone(clamped);
-  const size = 136;
-  const strokeWidth = 10;
-  const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (clamped / 100) * circumference;
-
-  return (
-    <div
-      className={cn(
-        "relative flex h-[152px] w-[152px] shrink-0 items-center justify-center rounded-2xl border p-2",
-        tone.ringBg
-      )}
-    >
-      <svg
-        width={size}
-        height={size}
-        viewBox={`0 0 ${size} ${size}`}
-        className="-rotate-90"
-        aria-label={`Overall ATS Score ${clamped.toFixed(1)} out of 100`}
-      >
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          strokeWidth={strokeWidth}
-          className="stroke-slate-200/90 dark:stroke-white/10"
-        />
-        <motion.circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke={tone.stroke}
-          strokeWidth={strokeWidth}
-          strokeDasharray={circumference}
-          initial={{ strokeDashoffset: circumference }}
-          animate={{ strokeDashoffset: offset }}
-          transition={{ duration: 0.85, ease: "easeOut" }}
-          strokeLinecap="round"
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span
-          className={cn(
-            "font-mono text-3xl font-bold tabular-nums leading-none",
-            tone.text
-          )}
-        >
-          {Math.round(clamped)}
-        </span>
-        <span className="mt-1 font-mono text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-          / 100 ATS
-        </span>
-      </div>
-    </div>
-  );
 }
 
 interface ScoreBreakdownCardProps {
@@ -199,7 +137,17 @@ export function ScoreBreakdownCard({
 
         <div className="grid gap-6 md:grid-cols-[auto_1fr] md:items-center">
           <div className="flex flex-col items-center gap-3">
-            <ScoreRing score={overall} />
+            <ScoreLensGauge
+              score={overall}
+              size="md"
+              subTicks={[
+                { label: "SK", value: Number(report.skills_score ?? 0) },
+                { label: "EX", value: Number(report.experience_score ?? 0) },
+                { label: "PR", value: Number(report.projects_score ?? 0) },
+                { label: "ED", value: Number(report.education_score ?? 0) },
+                { label: "FM", value: Number(report.formatting_score ?? 0) },
+              ]}
+            />
             <div className="flex flex-wrap items-center justify-center gap-1.5">
               <Badge variant="secondary" className="font-mono text-[11px]">
                 <Cpu className="h-3 w-3" />

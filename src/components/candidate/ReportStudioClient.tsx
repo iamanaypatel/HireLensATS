@@ -38,6 +38,7 @@ import {
 } from "@/components/candidate/ScoreRadarChart";
 import { getScoreTone } from "@/components/resumes/ScoreBreakdownCard";
 import { AppLogo } from "@/components/shared/AppLogo";
+import { ScoreLensGauge } from "@/components/shared/ScoreLensGauge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -79,63 +80,6 @@ function renderWithPlaceholders(text: string): React.ReactNode {
     }
     return <React.Fragment key={idx}>{part}</React.Fragment>;
   });
-}
-
-function ScoreRingLarge({ score }: { score: number }) {
-  const clamped = Math.max(0, Math.min(100, score));
-  const tone = getScoreTone(clamped);
-  const size = 148;
-  const strokeWidth = 11;
-  const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (clamped / 100) * circumference;
-
-  return (
-    <div
-      className={cn(
-        "relative flex h-[164px] w-[164px] shrink-0 items-center justify-center rounded-2xl border p-2",
-        tone.ringBg
-      )}
-    >
-      <svg
-        width={size}
-        height={size}
-        viewBox={`0 0 ${size} ${size}`}
-        className="-rotate-90"
-        aria-label={`Overall ATS score ${clamped.toFixed(1)} out of 100`}
-      >
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          strokeWidth={strokeWidth}
-          className="stroke-slate-200/90 dark:stroke-white/10"
-        />
-        <motion.circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke={tone.stroke}
-          strokeWidth={strokeWidth}
-          strokeDasharray={circumference}
-          initial={{ strokeDashoffset: circumference }}
-          animate={{ strokeDashoffset: offset }}
-          transition={{ duration: 0.9, ease: "easeOut" }}
-          strokeLinecap="round"
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className={cn("font-mono text-4xl font-bold tabular-nums leading-none", tone.text)}>
-          {Math.round(clamped)}
-        </span>
-        <span className="mt-1 font-mono text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-          / 100 ATS
-        </span>
-      </div>
-    </div>
-  );
 }
 
 export function ReportStudioClient({
@@ -446,7 +390,17 @@ export function ReportStudioClient({
                 </CardHeader>
                 <CardContent className="space-y-5">
                   <div className="flex flex-col items-center gap-5 sm:flex-row">
-                    <ScoreRingLarge score={overall} />
+                    <ScoreLensGauge
+                      score={overall}
+                      size="lg"
+                      subTicks={[
+                        { label: "SK", value: Number(report.skills_score ?? 0) },
+                        { label: "EX", value: Number(report.experience_score ?? 0) },
+                        { label: "PR", value: Number(report.projects_score ?? 0) },
+                        { label: "ED", value: Number(report.education_score ?? 0) },
+                        { label: "FM", value: Number(report.formatting_score ?? 0) },
+                      ]}
+                    />
                     <div className="w-full space-y-3">
                       <div className="grid grid-cols-2 gap-2.5">
                         <div className="rounded-xl border border-border bg-muted/45 p-3">

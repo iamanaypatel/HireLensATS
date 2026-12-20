@@ -33,8 +33,8 @@ const WORKFLOW_STEPS = [
   },
   {
     step: "02",
-    title: "Analyze",
-    subtitle: "Hybrid AI + pgvector",
+    title: "Hybrid Score",
+    subtitle: "Rules + semantic AI",
     detail:
       "Structured extraction, OCR fallback for scanned PDFs, weighted rules (40%), and semantic vector matching (60%).",
     icon: Cpu,
@@ -75,9 +75,15 @@ const TRUST_BADGES = [
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-background">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-md focus:outline-none focus:ring-2 focus:ring-ring"
+      >
+        Skip to main content
+      </a>
       <Navbar />
 
-      <main>
+      <main id="main-content">
         {/* HERO SECTION */}
         <section className="relative overflow-hidden border-b border-border bg-card">
           <div className="bg-subtle-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_25%,transparent_75%)]" />
@@ -87,31 +93,34 @@ export default function LandingPage() {
             <div className="mx-auto max-w-3xl text-center">
               <Badge
                 variant="default"
-                className="mb-5 px-3 py-1 font-medium shadow-2xs"
+                className="mb-5 px-3 py-1 font-medium"
               >
-                <Sparkles className="h-3.5 w-3.5" />
-                Hybrid ATS · Built for Vercel Hobby &amp; Supabase Free Tier
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                Hybrid ATS · Vercel Hobby &amp; Supabase Free Tier
               </Badge>
 
-              <h1 className="text-4xl font-extrabold tracking-[-0.035em] text-foreground sm:text-5xl lg:text-[58px] lg:leading-[1.06]">
+              <h1 className="text-balance text-4xl font-extrabold tracking-[-0.035em] text-foreground sm:text-5xl lg:text-[56px] lg:leading-[1.06]">
                 Screen 50+ resumes in seconds with{" "}
-                <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-500 bg-clip-text text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-indigo-300">
-                  hybrid AI + semantic matching
+                <span className="text-primary">
+                  hybrid AI &amp; semantic matching
                 </span>
               </h1>
 
-              <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                One dual-mode hiring intelligence platform. Give candidates
-                actionable XYZ bullet rewrites and give recruiters blind,
-                defensible shortlisting without separate Python servers.
+              <p className="mx-auto mt-5 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+                An editorial hiring dossier for recruiters and a precision audit
+                studio for candidates — weighted rules,{" "}
+                <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em] text-foreground" translate="no">
+                  pgvector
+                </code>{" "}
+                cosine matching, and blind shortlisting with zero extra servers.
               </p>
 
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Button size="lg" asChild className="w-full sm:w-auto">
                   <Link href="/signup?role=recruiter">
-                    <Briefcase className="h-4 w-4" />
-                    Launch Recruiter Hub
-                    <ArrowRight className="h-4 w-4" />
+                    <Briefcase className="h-4 w-4" aria-hidden="true" />
+                    Screen 50+ Resumes
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </Button>
                 <Button
@@ -121,8 +130,8 @@ export default function LandingPage() {
                   className="w-full sm:w-auto"
                 >
                   <Link href="/signup?role=candidate">
-                    <UserCheck className="h-4 w-4 text-emerald-500" />
-                    Try as Candidate
+                    <UserCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                    Analyze My Resume
                   </Link>
                 </Button>
               </div>
@@ -157,7 +166,7 @@ export default function LandingPage() {
 
           <div className="mt-10 grid gap-4 md:grid-cols-6">
             {/* Bento 1: Bulk 50+ Resume Engine (wide) */}
-            <div className="md:col-span-4 rounded-2xl border border-border bg-card p-6 transition-all hover:border-indigo-300/70 dark:hover:border-indigo-500/35">
+            <div className="md:col-span-4 rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/40">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-200/80 bg-indigo-50 text-primary dark:border-indigo-500/25 dark:bg-indigo-500/15 dark:text-indigo-300">
                   <FileArchive className="h-5 w-5" />
@@ -199,7 +208,7 @@ export default function LandingPage() {
             </div>
 
             {/* Bento 2: Hybrid ATS Scoring (tall/narrow) */}
-            <div className="md:col-span-2 rounded-2xl border border-border bg-card p-6 transition-all hover:border-indigo-300/70 dark:hover:border-indigo-500/35">
+            <div className="md:col-span-2 rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/40">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-200/80 bg-emerald-50 text-emerald-600 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300">
                 <Cpu className="h-5 w-5" />
               </div>
@@ -229,7 +238,7 @@ export default function LandingPage() {
             {/* Bento 3: Blind Screening */}
             <div
               id="for-recruiters"
-              className="md:col-span-2 rounded-2xl border border-border bg-card p-6 transition-all hover:border-indigo-300/70 dark:hover:border-indigo-500/35"
+              className="md:col-span-2 rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/40"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-200/80 bg-amber-50 text-amber-600 dark:border-amber-500/25 dark:bg-amber-500/15 dark:text-amber-300">
                 <EyeOff className="h-5 w-5" />
@@ -257,7 +266,7 @@ export default function LandingPage() {
             {/* Bento 4: AI Resume Studio */}
             <div
               id="for-candidates"
-              className="md:col-span-2 rounded-2xl border border-border bg-card p-6 transition-all hover:border-indigo-300/70 dark:hover:border-indigo-500/35"
+              className="md:col-span-2 rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/40"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-violet-200/80 bg-violet-50 text-violet-600 dark:border-violet-500/25 dark:bg-violet-500/15 dark:text-violet-300">
                 <Wand2 className="h-5 w-5" />
@@ -281,7 +290,7 @@ export default function LandingPage() {
             </div>
 
             {/* Bento 5: Kanban & Auto-Shortlist */}
-            <div className="md:col-span-2 rounded-2xl border border-border bg-card p-6 transition-all hover:border-indigo-300/70 dark:hover:border-indigo-500/35">
+            <div className="md:col-span-2 rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/40">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-200/80 bg-indigo-50 text-primary dark:border-indigo-500/25 dark:bg-indigo-500/15 dark:text-indigo-300">
                 <KanbanSquare className="h-5 w-5" />
               </div>
@@ -388,47 +397,47 @@ export default function LandingPage() {
             })}
           </div>
 
-          {/* CTA Banner */}
-          <div className="mt-14 overflow-hidden rounded-3xl border border-indigo-500/20 bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 px-6 py-12 text-center text-white shadow-xl shadow-indigo-900/20 sm:px-12">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          {/* Editorial Cobalt Dossier CTA */}
+          <div className="mt-14 overflow-hidden rounded-3xl border border-indigo-900/15 bg-indigo-950 px-6 py-12 text-center text-slate-50 shadow-sm dark:border-indigo-400/20 dark:bg-card dark:text-foreground sm:px-12">
+            <h2 className="text-balance text-2xl font-bold tracking-tight sm:text-3xl">
               Ready to upgrade how you screen and apply?
             </h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm text-indigo-100/90 sm:text-base">
-              Launch free on Vercel Hobby + Supabase Free Tier. No credit card,
-              no Python servers, zero setup friction.
+            <p className="mx-auto mt-3 max-w-xl text-sm text-indigo-100/85 dark:text-muted-foreground sm:text-base">
+              Launch free on Vercel Hobby &amp; Supabase Free Tier. No credit
+              card, no Python servers, zero setup friction.
             </p>
             <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Button
                 size="lg"
                 variant="secondary"
                 asChild
-                className="bg-white text-indigo-950 hover:bg-indigo-50 w-full sm:w-auto"
+                className="w-full bg-white text-indigo-950 hover:bg-indigo-50 dark:bg-primary dark:text-primary-foreground dark:hover:bg-indigo-300 sm:w-auto"
               >
                 <Link href="/signup?role=recruiter">
-                  Start Free as Recruiter
-                  <ArrowRight className="h-4 w-4" />
+                  Screen 50+ Resumes
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </Button>
               <Button
                 size="lg"
                 variant="outline"
                 asChild
-                className="border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white w-full sm:w-auto"
+                className="w-full border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white dark:border-border dark:bg-card dark:text-foreground dark:hover:bg-muted sm:w-auto"
               >
-                <Link href="/signup?role=candidate">Audit My Resume</Link>
+                <Link href="/signup?role=candidate">Analyze My Resume</Link>
               </Button>
             </div>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-indigo-100/80">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-indigo-100/80 dark:text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5" />
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                 50+ batch uploads
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5" />
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                 Blind Screening built-in
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5" />
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                 Printable A4 PDF audits
               </span>
             </div>

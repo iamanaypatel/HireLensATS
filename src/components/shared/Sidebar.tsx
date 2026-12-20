@@ -165,26 +165,28 @@ function SidebarNavContent({
                     key={item.href}
                     href={item.href}
                     onClick={onNavigate}
+                    aria-current={active ? "page" : undefined}
                     title={collapsed ? item.label : undefined}
                     className={cn(
-                      "group relative flex items-center rounded-lg text-sm font-medium transition-all duration-150",
+                      "group relative flex items-center rounded-lg text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       collapsed
                         ? "h-10 w-10 mx-auto justify-center"
                         : "justify-between px-2.5 py-2",
                       active
-                        ? "bg-primary/10 text-primary dark:bg-indigo-500/15 dark:text-indigo-300"
+                        ? "bg-primary/10 text-primary dark:bg-indigo-400/15 dark:text-indigo-200"
                         : "text-muted-foreground hover:bg-muted hover:text-foreground"
                     )}
                   >
                     {active && !collapsed ? (
-                      <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-primary" />
+                      <span aria-hidden="true" className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-primary" />
                     ) : null}
                     <span className={cn("flex items-center", !collapsed && "gap-2.5")}>
                       <Icon
+                        aria-hidden="true"
                         className={cn(
                           "h-4 w-4 shrink-0 transition-colors",
                           active
-                            ? "text-primary dark:text-indigo-300"
+                            ? "text-primary dark:text-indigo-200"
                             : "text-muted-foreground group-hover:text-foreground"
                         )}
                         strokeWidth={1.9}
@@ -294,10 +296,16 @@ export function SidebarShell({ role, user, children }: SidebarShellProps) {
 
   return (
     <div className="flex min-h-screen bg-background print:bg-white">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-md focus:outline-none focus:ring-2 focus:ring-ring"
+      >
+        Skip to main content
+      </a>
       {/* Collapsible Desktop Sidebar */}
       <aside
         className={cn(
-          "hidden shrink-0 border-r border-border bg-card transition-all duration-200 lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:flex-col print:hidden",
+          "hidden shrink-0 border-r border-border bg-card transition-[width] duration-200 lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:flex-col print:hidden",
           collapsed ? "w-[72px]" : "w-64"
         )}
       >
@@ -313,7 +321,7 @@ export function SidebarShell({ role, user, children }: SidebarShellProps) {
       {/* Main Content Area */}
       <div
         className={cn(
-          "flex min-w-0 flex-1 flex-col transition-all duration-200 print:pl-0",
+          "flex min-w-0 flex-1 flex-col transition-[padding] duration-200 print:pl-0",
           collapsed ? "lg:pl-[72px]" : "lg:pl-64"
         )}
       >
@@ -381,10 +389,10 @@ export function SidebarShell({ role, user, children }: SidebarShellProps) {
               onClick={() => setPaletteOpen(true)}
               className="hidden items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:inline-flex cursor-pointer"
             >
-              <Search className="h-3.5 w-3.5" />
-              <span>Quick jump...</span>
+              <Search className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Quick jump…</span>
               <kbd className="ml-2 rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-                ⌘K
+                ⌘&nbsp;K
               </kbd>
             </button>
             <Button
@@ -404,7 +412,7 @@ export function SidebarShell({ role, user, children }: SidebarShellProps) {
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="flex items-center gap-2 rounded-full border border-transparent p-1 pr-2 text-left transition-colors hover:border-border hover:bg-muted/70 focus:outline-none focus:ring-2 focus:ring-ring/40 cursor-pointer"
+                  className="flex items-center gap-2 rounded-full border border-transparent p-1 pr-2 text-left transition-colors hover:border-border hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                 >
                   <Avatar className="h-8 w-8">
                     {user.avatarUrl ? (
@@ -455,7 +463,7 @@ export function SidebarShell({ role, user, children }: SidebarShellProps) {
                   className="text-rose-600 focus:bg-rose-500/10 focus:text-rose-600 dark:text-rose-400"
                 >
                   <LogOut className="h-4 w-4" />
-                  {signingOut ? "Signing out..." : "Sign out"}
+                  {signingOut ? "Signing out…" : "Sign out"}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -463,7 +471,10 @@ export function SidebarShell({ role, user, children }: SidebarShellProps) {
         </header>
 
         {/* Page Body */}
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 print:max-w-none print:p-0">
+        <main
+          id="main-content"
+          className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 print:max-w-none print:p-0"
+        >
           {children}
         </main>
       </div>

@@ -37,14 +37,14 @@ export function ScoreDistributionChart({
   if (!mounted) {
     return (
       <div className="flex h-[240px] animate-pulse items-center justify-center rounded-xl bg-muted/60 text-xs text-muted-foreground">
-        Loading distribution chart...
+        Loading distribution chart…
       </div>
     );
   }
 
   const isDark = resolvedTheme === "dark";
   const gridColor = isDark ? "rgba(255,255,255,0.08)" : "#e2e8f0";
-  const tickColor = isDark ? "#a1a1aa" : "#64748b";
+  const tickColor = isDark ? "#94a3b8" : "#475569";
 
   return (
     <div className="h-[240px] w-full">
@@ -67,12 +67,12 @@ export function ScoreDistributionChart({
             cursor={{ fill: isDark ? "rgba(255,255,255,0.04)" : "rgba(15,23,42,0.04)" }}
             formatter={(value) => [Number(value ?? 0), "Candidates"]}
             contentStyle={{
-              backgroundColor: isDark ? "#141418" : "#ffffff",
+              backgroundColor: isDark ? "#161a23" : "#ffffff",
               borderColor: gridColor,
               borderRadius: "10px",
               fontSize: "12px",
-              color: isDark ? "#fafafa" : "#0f172a",
-              boxShadow: "0 8px 24px rgba(0, 0, 0, 0.18)",
+              color: isDark ? "#f1f5f9" : "#0f172a",
+              boxShadow: "0 4px 16px rgba(11, 13, 18, 0.14)",
             }}
           />
           <Bar dataKey="count" radius={[8, 8, 0, 0]}>
@@ -94,15 +94,15 @@ export function PipelineFunnelChart({ data }: { data: FunnelStagePoint[] }) {
   if (!mounted) {
     return (
       <div className="flex h-[240px] animate-pulse items-center justify-center rounded-xl bg-muted/60 text-xs text-muted-foreground">
-        Loading funnel chart...
+        Loading funnel chart…
       </div>
     );
   }
 
   const isDark = resolvedTheme === "dark";
   const gridColor = isDark ? "rgba(255,255,255,0.08)" : "#e2e8f0";
-  const labelColor = isDark ? "#e4e4e7" : "#334155";
-  const tickColor = isDark ? "#a1a1aa" : "#64748b";
+  const labelColor = isDark ? "#f1f5f9" : "#334155";
+  const tickColor = isDark ? "#94a3b8" : "#475569";
 
   return (
     <div className="h-[240px] w-full">
@@ -132,12 +132,12 @@ export function PipelineFunnelChart({ data }: { data: FunnelStagePoint[] }) {
             cursor={{ fill: isDark ? "rgba(255,255,255,0.04)" : "rgba(15,23,42,0.04)" }}
             formatter={(value) => [Number(value ?? 0), "Candidates"]}
             contentStyle={{
-              backgroundColor: isDark ? "#141418" : "#ffffff",
+              backgroundColor: isDark ? "#161a23" : "#ffffff",
               borderColor: gridColor,
               borderRadius: "10px",
               fontSize: "12px",
-              color: isDark ? "#fafafa" : "#0f172a",
-              boxShadow: "0 8px 24px rgba(0, 0, 0, 0.18)",
+              color: isDark ? "#f1f5f9" : "#0f172a",
+              boxShadow: "0 4px 16px rgba(11, 13, 18, 0.14)",
             }}
           />
           <Bar dataKey="count" radius={[0, 8, 8, 0]}>
