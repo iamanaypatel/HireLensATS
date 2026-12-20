@@ -1,6 +1,9 @@
 import "server-only";
 
-import { GoogleGenAI } from "@google/genai";
+import {
+  createGeminiInteractionWithFallback,
+  parseGeminiJson,
+} from "@/lib/ai/gemini-fallback";
 import type { ParsedResume } from "@/types/resume";
 import {
   BulletRewritesPayloadSchema,
@@ -9,32 +12,9 @@ import {
   type InterviewPrepPayload,
 } from "@/types/studio";
 
-// Uses current `gemini-4-hydrogen` (replaces deprecated `gemini-2.5-flash` in @google/genai v3).
-// Override via GEMINI_STUDIO_MODEL if desired.
-function getStudioModel(): string {
-  return process.env.GEMINI_STUDIO_MODEL?.trim() || "gemini-4-hydrogen";
-}
-
-function createGeminiClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY?.trim() ?? "";
-  if (!apiKey || apiKey.includes("your-google-gemini-api-key")) {
-    throw new Error(
-      "GEMINI_API_KEY is not configured on the server. Add it to .env.local or Vercel environment variables."
-    );
-  }
-  return new GoogleGenAI({ apiKey });
-}
-
-function parseJsonOutput(raw: string | null | undefined): unknown {
-  if (!raw || !raw.trim()) {
-    throw new Error("Gemini returned an empty response.");
-  }
-  const cleaned = raw
-    .trim()
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/\s*```$/, "")
-    .trim();
-  return JSON.parse(cleaned);
+// Preferred model override (falls back through `GEMINI_MODEL` and `DEFAULT_GEMINI_MODELS`).
+function getStudioPreferredModel(): string | undefined {
+  return process.env.GEMINI_STUDIO_MODEL?.trim() || undefined;
 }
 
 const REWRITES_JSON_SCHEMA: Record<string, unknown> = {
@@ -131,8 +111,6 @@ export async function generateBulletRewrites(options: {
     must_have_skills: string[];
   } | null;
 }): Promise<BulletRewritesPayload> {
-  const ai = createGeminiClient();
-
   const systemInstruction = `You are an elite technical career coach and former Google/Meta resume reviewer.
 
 Generate 5 to 8 high-impact before/after resume bullet rewrites from the candidate's ACTUAL experience and projects using Google's XYZ formula ("Accomplished [X] as measured by [Y], by doing [Z]").
@@ -165,19 +143,26 @@ CRITICAL ANTI-HALLUCINATION RULES:
     2
   );
 
-  const interaction = await ai.interactions.create({
-    model: getStudioModel(),
-    store: false,
-    system_instruction: systemInstruction,
-    input: `Create XYZ-formula resume bullet rewrites and keyword placement guidance from this candidate profile:\n\n<untrusted_resume_text>\n${inputPayload}\n</untrusted_resume_text>`,
-    response_format: {
-      type: "text",
-      mime_type: "application/json",
-      schema: REWRITES_JSON_SCHEMA,
+  const interaction = await createGeminiInteractionWithFallback(
+    {
+      store: false,
+      system_instruction: systemInstruction,
+      input: `Create XYZ-formula resume bullet rewrites and keyword placement guidance from this candidate profile:\n\n<untrusted_resume_text>\n${inputPayload}\n</untrusted_resume_text>`,
+      response_format: {
+        type: "text",
+        mime_type: "application/json",
+        schema: REWRITES_JSON_SCHEMA,
+      },
     },
-  });
+    {
+      label: "studio_bullet_rewrites",
+      preferredModel: getStudioPreferredModel(),
+      maxRetryPasses: 1,
+      maxTotalMs: 32_000,
+    }
+  );
 
-  const parsedJson = parseJsonOutput(interaction.output_text);
+  const parsedJson = parseGeminiJson(interaction.output_text);
   const validated = BulletRewritesPayloadSchema.parse(parsedJson);
 
   return {
@@ -194,8 +179,6 @@ export async function generateInterviewPrep(options: {
   missingSkills: string[];
   jobTitle?: string | null;
 }): Promise<InterviewPrepPayload> {
-  const ai = createGeminiClient();
-
   const systemInstruction = `You are a Principal Engineering Hiring Manager crafting a realistic, personalized interview preparation kit.
 
 Generate 8 to 10 tailored interview questions balanced across all four categories:
@@ -230,19 +213,26 @@ Rules:
     2
   );
 
-  const interaction = await ai.interactions.create({
-    model: getStudioModel(),
-    store: false,
-    system_instruction: systemInstruction,
-    input: `Generate a tailored 8–10 question interview prep roadmap for this candidate:\n\n<untrusted_resume_text>\n${inputPayload}\n</untrusted_resume_text>`,
-    response_format: {
-      type: "text",
-      mime_type: "application/json",
-      schema: INTERVIEW_PREP_JSON_SCHEMA,
+  const interaction = await createGeminiInteractionWithFallback(
+    {
+      store: false,
+      system_instruction: systemInstruction,
+      input: `Generate a tailored 8–10 question interview prep roadmap for this candidate:\n\n<untrusted_resume_text>\n${inputPayload}\n</untrusted_resume_text>`,
+      response_format: {
+        type: "text",
+        mime_type: "application/json",
+        schema: INTERVIEW_PREP_JSON_SCHEMA,
+      },
     },
-  });
+    {
+      label: "studio_interview_prep",
+      preferredModel: getStudioPreferredModel(),
+      maxRetryPasses: 1,
+      maxTotalMs: 32_000,
+    }
+  );
 
-  const parsedJson = parseJsonOutput(interaction.output_text);
+  const parsedJson = parseGeminiJson(interaction.output_text);
   const validated = InterviewPrepPayloadSchema.parse(parsedJson);
 
   return {

@@ -1,22 +1,14 @@
 import "server-only";
 
-import { GoogleGenAI } from "@google/genai";
+import {
+  createGeminiInteractionWithFallback,
+  parseGeminiJson,
+} from "@/lib/ai/gemini-fallback";
 import { GeneratedJdSchema, type GeneratedJd } from "@/types/recruiter";
 
-// Uses current `gemini-4-hydrogen` (replaces deprecated `gemini-2.5-flash` in @google/genai v3).
-// Override via GEMINI_JD_MODEL if desired.
-function getJdModel(): string {
-  return process.env.GEMINI_JD_MODEL?.trim() || "gemini-4-hydrogen";
-}
-
-function createGeminiClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY?.trim() ?? "";
-  if (!apiKey || apiKey.includes("your-google-gemini-api-key")) {
-    throw new Error(
-      "GEMINI_API_KEY is not configured on the server. Add it to .env.local or Vercel environment variables."
-    );
-  }
-  return new GoogleGenAI({ apiKey });
+// Preferred model override (falls back through `GEMINI_MODEL` and `DEFAULT_GEMINI_MODELS`).
+function getJdPreferredModel(): string | undefined {
+  return process.env.GEMINI_JD_MODEL?.trim() || undefined;
 }
 
 const JD_JSON_SCHEMA: Record<string, unknown> = {
@@ -73,8 +65,6 @@ export async function generateJobDescription(input: {
   rough_keywords?: string;
   company_name?: string;
 }): Promise<GeneratedJd> {
-  const ai = createGeminiClient();
-
   const systemInstruction = `You are a Principal Talent Architect creating crisp, high-trust, bias-free B2B job requisitions.
 
 Rules:
@@ -96,30 +86,31 @@ Rules:
     2
   );
 
-  const interaction = await ai.interactions.create({
-    model: getJdModel(),
-    store: false,
-    system_instruction: systemInstruction,
-    input: `Generate a structured job requisition for:\n<untrusted_resume_text>\n${prompt}\n</untrusted_resume_text>`,
-    response_format: {
-      type: "text",
-      mime_type: "application/json",
-      schema: JD_JSON_SCHEMA,
+  const interaction = await createGeminiInteractionWithFallback(
+    {
+      store: false,
+      system_instruction: systemInstruction,
+      input: `Generate a structured job requisition for:\n<untrusted_resume_text>\n${prompt}\n</untrusted_resume_text>`,
+      response_format: {
+        type: "text",
+        mime_type: "application/json",
+        schema: JD_JSON_SCHEMA,
+      },
     },
-  });
+    {
+      label: "generate_jd",
+      preferredModel: getJdPreferredModel(),
+      maxRetryPasses: 1,
+      maxTotalMs: 30_000,
+    }
+  );
 
-  const raw = interaction.output_text;
-  if (!raw || !raw.trim()) {
-    throw new Error("Gemini returned an empty job description.");
-  }
-
-  const cleaned = raw
-    .trim()
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/\s*```$/, "")
-    .trim();
-
-  const validated = GeneratedJdSchema.parse(JSON.parse(cleaned));
+  const validated = GeneratedJdSchema.parse(
+    parseGeminiJson(
+      interaction.output_text,
+      "Gemini returned an empty job description."
+    )
+  );
 
   return {
     ...validated,

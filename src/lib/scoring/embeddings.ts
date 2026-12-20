@@ -1,6 +1,9 @@
 import "server-only";
 
-import { GoogleGenAI } from "@google/genai";
+import {
+  createGeminiClient,
+  isRetryableGeminiError,
+} from "@/lib/ai/gemini-fallback";
 import type { ParsedResume } from "@/types/resume";
 
 export const EMBEDDING_DIMENSIONS = 768;
@@ -12,14 +15,6 @@ function getEmbeddingModel(): string {
   return process.env.GEMINI_EMBEDDING_MODEL?.trim() || "gemini-embedding-001";
 }
 
-function createGeminiClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY?.trim() ?? "";
-  if (!apiKey || apiKey.includes("your-google-gemini-api-key")) {
-    throw new Error("GEMINI_API_KEY is not configured on the server.");
-  }
-  return new GoogleGenAI({ apiKey });
-}
-
 export async function generateEmbedding(text: string): Promise<number[]> {
   const cleaned = text.trim().slice(0, MAX_EMBEDDING_CHARS);
   if (!cleaned) {
@@ -27,13 +22,30 @@ export async function generateEmbedding(text: string): Promise<number[]> {
   }
 
   const ai = createGeminiClient();
-  const response = await ai.models.embedContent({
-    model: getEmbeddingModel(),
-    contents: cleaned,
-    config: {
-      outputDimensionality: EMBEDDING_DIMENSIONS,
-    },
-  });
+  const model = getEmbeddingModel();
+
+  // Keep embeddings on a single model so vector spaces match stored pgvector rows;
+  // retry once on transient 503/429 errors without stalling serverless routes.
+  let response;
+  try {
+    response = await ai.models.embedContent({
+      model,
+      contents: cleaned,
+      config: {
+        outputDimensionality: EMBEDDING_DIMENSIONS,
+      },
+    });
+  } catch (err) {
+    if (!isRetryableGeminiError(err)) throw err;
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    response = await ai.models.embedContent({
+      model,
+      contents: cleaned,
+      config: {
+        outputDimensionality: EMBEDDING_DIMENSIONS,
+      },
+    });
+  }
 
   const values = response.embeddings?.[0]?.values;
   if (!values || values.length !== EMBEDDING_DIMENSIONS) {

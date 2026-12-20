@@ -1,21 +1,15 @@
 import "server-only";
 
-import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
+import {
+  createGeminiInteractionWithFallback,
+  parseGeminiJson,
+} from "@/lib/ai/gemini-fallback";
 import type { ParsedResume } from "@/types/resume";
 
-// Uses current `gemini-4-hydrogen` (replaces deprecated `gemini-2.5-flash` in @google/genai v3).
-// Override via GEMINI_SCORING_MODEL if needed.
-function getScoringModel(): string {
-  return process.env.GEMINI_SCORING_MODEL?.trim() || "gemini-4-hydrogen";
-}
-
-function createGeminiClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY?.trim() ?? "";
-  if (!apiKey || apiKey.includes("your-google-gemini-api-key")) {
-    throw new Error("GEMINI_API_KEY is not configured on the server.");
-  }
-  return new GoogleGenAI({ apiKey });
+// Preferred model override (falls back through `GEMINI_MODEL` and `DEFAULT_GEMINI_MODELS`).
+function getScoringPreferredModel(): string | undefined {
+  return process.env.GEMINI_SCORING_MODEL?.trim() || undefined;
 }
 
 export const SemanticRubricSchema = z.object({
@@ -69,18 +63,6 @@ const SEMANTIC_RUBRIC_JSON_SCHEMA: Record<string, unknown> = {
   ],
 };
 
-function parseModelJson(raw: string | null | undefined): unknown {
-  if (!raw || !raw.trim()) {
-    throw new Error("Gemini returned an empty scoring response.");
-  }
-  const cleaned = raw
-    .trim()
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/\s*```$/, "")
-    .trim();
-  return JSON.parse(cleaned);
-}
-
 export async function evaluateSemanticRubric(options: {
   parsedResume: ParsedResume;
   job?: {
@@ -93,7 +75,6 @@ export async function evaluateSemanticRubric(options: {
   } | null;
   customJdText?: string | null;
 }): Promise<SemanticRubricResult> {
-  const ai = createGeminiClient();
   const hasStructuredJob = Boolean(options.job);
   const hasCustomJd = Boolean(!hasStructuredJob && options.customJdText?.trim());
 
@@ -155,19 +136,29 @@ Rules:
     evaluationTarget = `Evaluation Mode: General Industry ATS Audit (no target job description provided). Evaluate overall resume clarity, quantified impact, technical depth, project rigor, and academic strength against competitive modern industry benchmarks.`;
   }
 
-  const interaction = await ai.interactions.create({
-    model: getScoringModel(),
-    store: false,
-    system_instruction: systemInstruction,
-    input: `${evaluationTarget}\n\n<untrusted_resume_text>\n${resumePayload}\n</untrusted_resume_text>`,
-    response_format: {
-      type: "text",
-      mime_type: "application/json",
-      schema: SEMANTIC_RUBRIC_JSON_SCHEMA,
+  const interaction = await createGeminiInteractionWithFallback(
+    {
+      store: false,
+      system_instruction: systemInstruction,
+      input: `${evaluationTarget}\n\n<untrusted_resume_text>\n${resumePayload}\n</untrusted_resume_text>`,
+      response_format: {
+        type: "text",
+        mime_type: "application/json",
+        schema: SEMANTIC_RUBRIC_JSON_SCHEMA,
+      },
     },
-  });
+    {
+      label: "semantic_rubric",
+      preferredModel: getScoringPreferredModel(),
+      maxRetryPasses: 1,
+      maxTotalMs: 22_000,
+    }
+  );
 
-  const parsedJson = parseModelJson(interaction.output_text);
+  const parsedJson = parseGeminiJson(
+    interaction.output_text,
+    "Gemini returned an empty scoring response."
+  );
   const validated = SemanticRubricSchema.parse(parsedJson);
 
   return {
