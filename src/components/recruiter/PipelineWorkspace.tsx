@@ -1426,10 +1426,10 @@ export function PipelineWorkspace({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.97 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="fixed bottom-5 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-indigo-300/60 bg-card/85 px-4 py-3 shadow-[0_16px_48px_-12px_rgba(15,23,42,0.28)] backdrop-blur-xl dark:border-indigo-500/35 dark:bg-[#141418]/90 dark:shadow-[0_16px_48px_-12px_rgba(0,0,0,0.75)]"
+            className="fixed bottom-5 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-indigo-300/60 bg-popover/90 px-4 py-3 text-popover-foreground shadow-[0_16px_48px_-12px_rgba(15,23,42,0.28)] backdrop-blur-xl dark:border-indigo-500/35 dark:bg-popover/90 dark:shadow-[0_16px_48px_-12px_rgba(0,0,0,0.75)]"
           >
             <div className="flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary font-mono text-xs font-bold text-white tabular-nums">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary font-mono text-xs font-bold text-primary-foreground tabular-nums">
                 {selectedIds.size}
               </span>
               <span className="text-xs font-semibold text-foreground">

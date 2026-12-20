@@ -10,8 +10,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <ThemeProvider
       attribute="class"
       defaultTheme="light"
-      enableSystem
-      disableTransitionOnChange={false}
+      enableSystem={false}
+      disableTransitionOnChange
     >
       <MotionConfig reducedMotion="user">
         {children}

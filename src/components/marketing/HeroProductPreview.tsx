@@ -145,7 +145,7 @@ export function HeroProductPreview() {
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition-all cursor-pointer",
                 blind
-                  ? "border-indigo-500 bg-primary text-white shadow-sm shadow-indigo-500/30"
+                  ? "border-primary bg-primary text-primary-foreground shadow-sm shadow-indigo-500/30"
                   : "border-border bg-card text-foreground hover:bg-muted"
               )}
             >

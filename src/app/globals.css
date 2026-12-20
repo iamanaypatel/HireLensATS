@@ -112,10 +112,13 @@
 
   html {
     scroll-behavior: smooth;
+    background-color: var(--background);
+    color: var(--foreground);
+    min-height: 100%;
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased transition-colors duration-200;
+    @apply min-h-screen bg-background text-foreground font-sans antialiased;
   }
 }
 

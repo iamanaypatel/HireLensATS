@@ -416,7 +416,7 @@ export function ReportStudioClient({
                       className={cn(
                         "rounded-full px-1.5 py-0.2 font-mono text-[10px]",
                         active
-                          ? "bg-white/20 text-white"
+                          ? "bg-primary-foreground/20 text-primary-foreground"
                           : "bg-muted text-muted-foreground"
                       )}
                     >

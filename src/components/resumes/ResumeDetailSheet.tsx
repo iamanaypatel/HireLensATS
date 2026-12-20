@@ -210,7 +210,7 @@ export function ResumeDetailSheet({
               {detail.resume.raw_text || "No raw text extracted."}
             </pre>
           ) : (
-            <pre className="max-h-[65vh] overflow-auto rounded-xl border border-border bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-100">
+            <pre className="max-h-[65vh] overflow-auto rounded-xl border border-border bg-muted p-4 font-mono text-xs leading-relaxed text-foreground dark:bg-zinc-950 dark:text-zinc-100">
               {JSON.stringify(
                 {
                   analysis_report: detail.report,
