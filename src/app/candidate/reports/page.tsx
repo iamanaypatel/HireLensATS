@@ -20,5 +20,33 @@ export default async function CandidateReportsPage() {
     .order("created_at", { ascending: false })
     .limit(50);
 
-  return <CandidateReportsClient resumes={resumes ?? []} />;
+  const resumeList = resumes ?? [];
+  const scoreMap = new Map<string, number>();
+
+  if (resumeList.length > 0) {
+    const ids = resumeList.map((r) => r.id);
+    const { data: reports } = await supabase
+      .from("analysis_reports")
+      .select("resume_id, overall_ats_score, created_at")
+      .in("resume_id", ids)
+      .order("created_at", { ascending: false });
+
+    for (const r of reports ?? []) {
+      if (
+        !scoreMap.has(r.resume_id) &&
+        typeof r.overall_ats_score === "number"
+      ) {
+        scoreMap.set(r.resume_id, r.overall_ats_score);
+      }
+    }
+  }
+
+  return (
+    <CandidateReportsClient
+      resumes={resumeList.map((r) => ({
+        ...r,
+        latest_score: scoreMap.get(r.id) ?? null,
+      }))}
+    />
+  );
 }

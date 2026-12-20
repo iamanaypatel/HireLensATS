@@ -1,9 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { AlertCircle, Code2, ExternalLink, FileText, Loader2 } from "lucide-react";
+import {
+  AlertCircle,
+  Code2,
+  ExternalLink,
+  FileText,
+  Gauge,
+  Loader2,
+} from "lucide-react";
+import type { AnalysisReport } from "@/types/database";
 import { ParsedResumeSchema, type ParsedResume } from "@/types/resume";
 import { ParsedResumeView } from "@/components/resumes/ParsedResumeView";
+import { ScoreBreakdownCard } from "@/components/resumes/ScoreBreakdownCard";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -25,6 +34,7 @@ interface ResumeDetailResponse {
     parsed_json: unknown;
     created_at: string;
   };
+  report: AnalysisReport | null;
   signedUrl: string | null;
 }
 
@@ -34,6 +44,8 @@ interface ResumeDetailSheetProps {
   onOpenChange: (open: boolean) => void;
 }
 
+type InspectorTab = "score" | "structured" | "raw" | "json";
+
 export function ResumeDetailSheet({
   resumeId,
   open,
@@ -42,7 +54,7 @@ export function ResumeDetailSheet({
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [detail, setDetail] = React.useState<ResumeDetailResponse | null>(null);
-  const [tab, setTab] = React.useState<"structured" | "raw" | "json">("structured");
+  const [tab, setTab] = React.useState<InspectorTab>("structured");
 
   React.useEffect(() => {
     if (!open || !resumeId) return;
@@ -50,7 +62,6 @@ export function ResumeDetailSheet({
     const controller = new AbortController();
     setLoading(true);
     setError(null);
-    setTab("structured");
 
     fetch(`/api/resumes/${resumeId}`, { signal: controller.signal })
       .then(async (res) => {
@@ -61,6 +72,7 @@ export function ResumeDetailSheet({
           throw new Error(payload?.error ?? "Unable to load parsed resume.");
         }
         setDetail(payload);
+        setTab(payload.report ? "score" : "structured");
       })
       .catch((err) => {
         if (err instanceof DOMException && err.name === "AbortError") return;
@@ -82,6 +94,16 @@ export function ResumeDetailSheet({
     const validated = ParsedResumeSchema.safeParse(detail.resume.parsed_json);
     return { data: validated.success ? validated.data : null };
   }, [detail]);
+
+  const tabs: Array<{ id: InspectorTab; label: string; icon: typeof FileText }> =
+    [
+      ...(detail?.report
+        ? [{ id: "score" as const, label: "ATS Score", icon: Gauge }]
+        : []),
+      { id: "structured", label: "Structured View", icon: FileText },
+      { id: "raw", label: "Raw Text", icon: FileText },
+      { id: "json", label: "JSON", icon: Code2 },
+    ];
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -109,19 +131,14 @@ export function ResumeDetailSheet({
             ) : null}
           </div>
           <SheetDescription>
-            Structured extraction, formatting warnings, and raw text preview.
+            Hybrid ATS breakdown, structured extraction, formatting warnings,
+            and raw text preview.
           </SheetDescription>
         </SheetHeader>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
-          <div className="flex items-center gap-1.5">
-            {(
-              [
-                { id: "structured", label: "Structured View", icon: FileText },
-                { id: "raw", label: "Raw Text", icon: FileText },
-                { id: "json", label: "JSON", icon: Code2 },
-              ] as const
-            ).map((item) => {
+          <div className="flex flex-wrap items-center gap-1.5">
+            {tabs.map((item) => {
               const Icon = item.icon;
               return (
                 <button
@@ -160,7 +177,7 @@ export function ResumeDetailSheet({
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16 text-slate-500">
               <Loader2 className="h-6 w-6 animate-spin text-primary" />
-              <p className="mt-2 text-sm">Loading parsed resume...</p>
+              <p className="mt-2 text-sm">Loading resume report...</p>
             </div>
           ) : error ? (
             <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
@@ -169,12 +186,14 @@ export function ResumeDetailSheet({
             </div>
           ) : !detail ? null : detail.resume.processing_status === "failed" ? (
             <div className="space-y-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
-              <p className="font-semibold">Parsing failed</p>
+              <p className="font-semibold">Processing failed</p>
               <p className="text-xs">
                 {detail.resume.error_message ||
-                  "Unknown error occurred while parsing this file."}
+                  "Unknown error occurred while processing this file."}
               </p>
             </div>
+          ) : tab === "score" && detail.report ? (
+            <ScoreBreakdownCard report={detail.report} compact />
           ) : tab === "structured" ? (
             parsedResult.data ? (
               <ParsedResumeView
@@ -192,7 +211,14 @@ export function ResumeDetailSheet({
             </pre>
           ) : (
             <pre className="max-h-[65vh] overflow-auto rounded-xl border border-border bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-100">
-              {JSON.stringify(detail.resume.parsed_json ?? {}, null, 2)}
+              {JSON.stringify(
+                {
+                  analysis_report: detail.report,
+                  parsed_json: detail.resume.parsed_json,
+                },
+                null,
+                2
+              )}
             </pre>
           )}
         </div>

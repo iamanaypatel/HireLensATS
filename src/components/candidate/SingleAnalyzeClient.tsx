@@ -8,9 +8,11 @@ import {
   CheckCircle2,
   FileText,
   Loader2,
+  Sparkles,
   UploadCloud,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import type { AnalysisReport } from "@/types/database";
 import {
   MAX_RESUME_FILE_SIZE_BYTES,
   buildStoragePath,
@@ -21,20 +23,37 @@ import {
   type ParsedResume,
 } from "@/types/resume";
 import { computeFileSha256 } from "@/lib/upload/hash";
-import { parseSingleResume } from "@/lib/upload/queue";
+import { parseSingleResume, scoreSingleResume } from "@/lib/upload/queue";
 import { ParsedResumeView } from "@/components/resumes/ParsedResumeView";
+import { ScoreBreakdownCard } from "@/components/resumes/ScoreBreakdownCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
-type UploadStage = "idle" | "hashing" | "uploading" | "parsing" | "completed" | "failed";
+type UploadStage =
+  | "idle"
+  | "hashing"
+  | "uploading"
+  | "parsing"
+  | "scoring"
+  | "completed"
+  | "failed";
 
 const STAGE_PROGRESS: Record<UploadStage, number> = {
   idle: 0,
-  hashing: 20,
-  uploading: 45,
-  parsing: 78,
+  hashing: 15,
+  uploading: 35,
+  parsing: 62,
+  scoring: 85,
   completed: 100,
   failed: 100,
 };
@@ -43,9 +62,10 @@ const STAGE_LABEL: Record<UploadStage, string> = {
   idle: "Ready to upload",
   hashing: "Computing SHA-256 fingerprint...",
   uploading: "Uploading directly to private Supabase Storage...",
-  parsing: "Extracting text & parsing structured JSON with Gemini...",
-  completed: "Parsing complete",
-  failed: "Parsing failed",
+  parsing: "Extracting text & parsing structured JSON...",
+  scoring: "Running hybrid ATS scoring & semantic matching...",
+  completed: "Audit & ATS scoring complete",
+  failed: "Analysis failed",
 };
 
 interface SingleAnalyzeClientProps {
@@ -54,23 +74,35 @@ interface SingleAnalyzeClientProps {
 
 export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
   const [stage, setStage] = React.useState<UploadStage>("idle");
+  const [customJdText, setCustomJdText] = React.useState("");
   const [isDragging, setIsDragging] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [fileName, setFileName] = React.useState<string | null>(null);
   const [fileSize, setFileSize] = React.useState<number | null>(null);
   const [parsed, setParsed] = React.useState<ParsedResume | null>(null);
+  const [report, setReport] = React.useState<AnalysisReport | null>(null);
+  const [embeddingWarning, setEmbeddingWarning] = React.useState<
+    string | undefined
+  >(undefined);
   const [signedUrl, setSignedUrl] = React.useState<string | null>(null);
+  const [lastModeLabel, setLastModeLabel] = React.useState<string>(
+    "General ATS Audit"
+  );
   const [duplicateNotice, setDuplicateNotice] = React.useState<{
     existingId: string;
     existingName: string;
   } | null>(null);
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const trimmedJd = customJdText.trim();
+  const isJdMode = trimmedJd.length > 0;
 
   async function processFile(file: File, allowDuplicate = false) {
     setError(null);
     setDuplicateNotice(null);
     setParsed(null);
+    setReport(null);
+    setEmbeddingWarning(undefined);
     setSignedUrl(null);
     setFileName(file.name);
     setFileSize(file.size);
@@ -95,7 +127,6 @@ export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
     try {
       const supabase = createClient();
 
-      // 1. Compute SHA-256 hash
       setStage("hashing");
       const hash = await computeFileSha256(file);
 
@@ -120,7 +151,6 @@ export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
         }
       }
 
-      // 2. Upload directly browser -> Supabase Storage private bucket
       setStage("uploading");
       const fileUuid = crypto.randomUUID();
       const storagePath = buildStoragePath(userId, "single", fileUuid, file.name);
@@ -138,7 +168,6 @@ export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
         throw new Error(`Storage upload failed: ${uploadError.message}`);
       }
 
-      // 3. Insert resumes row (job_id = null)
       const { data: row, error: dbError } = await supabase
         .from("resumes")
         .insert({
@@ -159,13 +188,28 @@ export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
         throw new Error(dbError?.message ?? "Failed to create resume record.");
       }
 
-      // 4. Call POST /api/resumes/parse
+      // 1. Parse resume
       setStage("parsing");
-      const result = await parseSingleResume(row.id, { maxRetries: 1 });
-      setParsed(result.parsed);
+      const parseResult = await parseSingleResume(row.id, { maxRetries: 1 });
+      setParsed(parseResult.parsed);
+
+      // 2. Score resume (General ATS Audit or JD Match Analysis)
+      setStage("scoring");
+      const modeLabel = isJdMode ? "JD Match Analysis" : "General ATS Audit";
+      setLastModeLabel(modeLabel);
+
+      const scoreResult = await scoreSingleResume(
+        {
+          resume_id: row.id,
+          job_id: null,
+          custom_jd_text: isJdMode ? trimmedJd : null,
+        },
+        { maxRetries: 1 }
+      );
+      setReport(scoreResult.report);
+      setEmbeddingWarning(scoreResult.embedding_warning);
       setStage("completed");
 
-      // Fetch short-lived signed preview URL for the original file.
       const detailRes = await fetch(`/api/resumes/${row.id}`);
       if (detailRes.ok) {
         const detail = (await detailRes.json().catch(() => null)) as {
@@ -187,46 +231,72 @@ export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
     }
   }
 
-  async function loadExistingReport(existingId: string) {
+  async function runOnExisting(existingId: string, forceRescore: boolean) {
     setError(null);
     setDuplicateNotice(null);
-    setStage("parsing");
     try {
-      const res = await fetch(`/api/resumes/${existingId}`);
-      const payload = (await res.json().catch(() => null)) as {
+      setStage("scoring");
+      const detailRes = await fetch(`/api/resumes/${existingId}`);
+      const payload = (await detailRes.json().catch(() => null)) as {
         resume?: { file_name: string; parsed_json: ParsedResume | null };
+        report?: AnalysisReport | null;
         signedUrl?: string | null;
         error?: string;
       } | null;
-      if (!res.ok || !payload?.resume?.parsed_json) {
-        throw new Error(payload?.error ?? "Could not load existing report.");
+
+      if (!detailRes.ok || !payload?.resume?.parsed_json) {
+        throw new Error(payload?.error ?? "Could not load existing resume.");
       }
+
       setFileName(payload.resume.file_name);
       setParsed(payload.resume.parsed_json);
       setSignedUrl(payload.signedUrl ?? null);
+
+      if (forceRescore || !payload.report) {
+        const modeLabel = isJdMode ? "JD Match Analysis" : "General ATS Audit";
+        setLastModeLabel(modeLabel);
+        const scoreResult = await scoreSingleResume(
+          {
+            resume_id: existingId,
+            job_id: null,
+            custom_jd_text: isJdMode ? trimmedJd : null,
+          },
+          { maxRetries: 1 }
+        );
+        setReport(scoreResult.report);
+        setEmbeddingWarning(scoreResult.embedding_warning);
+      } else {
+        setLastModeLabel(
+          payload.report.job_id ? "JD Match Analysis" : "General ATS Audit"
+        );
+        setReport(payload.report);
+      }
       setStage("completed");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load report.");
+      setError(err instanceof Error ? err.message : "Failed to score resume.");
       setStage("failed");
     }
   }
 
   const isBusy =
-    stage === "hashing" || stage === "uploading" || stage === "parsing";
+    stage === "hashing" ||
+    stage === "uploading" ||
+    stage === "parsing" ||
+    stage === "scoring";
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <Badge variant="success" className="mb-2">
-            Phase 2 · Smart Parsing Live
+            Phase 3 · Hybrid ATS Scoring Live
           </Badge>
           <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
             Analyze Resume
           </h2>
           <p className="mt-1 text-sm text-slate-600">
-            Upload a PDF or DOCX resume directly to private storage for
-            structured extraction and ATS formatting diagnostics.
+            Run a General ATS Audit or paste a target job description for
+            hybrid keyword, rubric, and semantic vector scoring.
           </p>
         </div>
 
@@ -237,6 +307,36 @@ export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
           </Link>
         </Button>
       </div>
+
+      {/* Optional Target Job Description */}
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle className="text-base">
+                Target Job Description (Optional)
+              </CardTitle>
+              <CardDescription>
+                Leave blank for a balanced General ATS Audit, or paste a JD for
+                tailored skill-gap &amp; semantic match scoring.
+              </CardDescription>
+            </div>
+            <Badge variant={isJdMode ? "default" : "secondary"}>
+              <Sparkles className="h-3 w-3" />
+              {isJdMode ? "JD Match Analysis" : "General ATS Audit"}
+            </Badge>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Textarea
+            value={customJdText}
+            onChange={(e) => setCustomJdText(e.target.value)}
+            disabled={isBusy}
+            rows={4}
+            placeholder="Paste a target job description here (requirements, tech stack, experience level)..."
+          />
+        </CardContent>
+      </Card>
 
       {/* Drop Zone */}
       <div
@@ -290,8 +390,8 @@ export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
             : "Drop your resume here (.pdf or .docx)"}
         </h3>
         <p className="mt-1.5 text-sm text-slate-500">
-          Maximum 5 MB. Scanned or image-based PDFs automatically trigger Gemini
-          OCR fallback.
+          Maximum 5 MB. Uploads directly to private Supabase Storage, parses
+          with Gemini, and scores with hybrid ATS matching.
         </p>
 
         <div className="mt-5 flex justify-center">
@@ -301,7 +401,7 @@ export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
             onClick={() => fileInputRef.current?.click()}
           >
             <FileText className="h-4 w-4" />
-            {parsed ? "Upload Another Resume" : "Select Resume File"}
+            {parsed ? "Upload Another Resume" : "Select Resume & Score"}
           </Button>
         </div>
 
@@ -312,7 +412,9 @@ export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
                 {fileName}
                 {fileSize ? ` (${formatBytes(fileSize)})` : ""}
               </span>
-              <span className="shrink-0 font-mono">{STAGE_PROGRESS[stage]}%</span>
+              <span className="shrink-0 font-mono">
+                {STAGE_PROGRESS[stage]}%
+              </span>
             </div>
             <Progress
               value={STAGE_PROGRESS[stage]}
@@ -328,7 +430,7 @@ export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
         ) : null}
       </div>
 
-      {/* Duplicate notice */}
+      {/* Duplicate Notice */}
       {duplicateNotice ? (
         <div className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50/80 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-2.5 text-sm text-amber-900">
@@ -337,23 +439,38 @@ export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
               <p className="font-semibold">Exact duplicate detected</p>
               <p className="text-xs text-amber-800">
                 You already parsed{" "}
-                <span className="font-mono">{duplicateNotice.existingName}</span>{" "}
-                with the exact same SHA-256 hash.
+                <span className="font-mono">
+                  {duplicateNotice.existingName}
+                </span>
+                . View its saved score or re-score against your current JD.
               </p>
             </div>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void loadExistingReport(duplicateNotice.existingId)}
-          >
-            View Existing Parse
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                void runOnExisting(duplicateNotice.existingId, false)
+              }
+            >
+              View Saved Report
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() =>
+                void runOnExisting(duplicateNotice.existingId, true)
+              }
+            >
+              {isJdMode ? "Score Against JD" : "Re-Run ATS Score"}
+            </Button>
+          </div>
         </div>
       ) : null}
 
-      {/* Error alert */}
+      {/* Error Alert */}
       {error ? (
         <div
           role="alert"
@@ -364,18 +481,21 @@ export function SingleAnalyzeClient({ userId }: SingleAnalyzeClientProps) {
         </div>
       ) : null}
 
+      {/* ATS Score Breakdown Card */}
+      {report ? (
+        <ScoreBreakdownCard
+          report={report}
+          modeLabel={lastModeLabel}
+          embeddingWarning={embeddingWarning}
+        />
+      ) : null}
+
       {/* Parsed Resume Preview */}
       {parsed ? (
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-lg font-semibold tracking-tight text-slate-900">
-              Parsed Resume Preview
-            </h3>
-            <p className="text-xs text-slate-500">
-              ATS scoring, bullet rewrites &amp; interview prep plug in during
-              Phases 3–4.
-            </p>
-          </div>
+          <h3 className="text-lg font-semibold tracking-tight text-slate-900">
+            Parsed Resume Details
+          </h3>
           <ParsedResumeView
             parsed={parsed}
             fileName={fileName ?? undefined}

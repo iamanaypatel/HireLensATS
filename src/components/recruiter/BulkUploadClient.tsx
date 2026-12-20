@@ -3,19 +3,24 @@
 import * as React from "react";
 import {
   AlertCircle,
+  AlertTriangle,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   CopyX,
   Eye,
   FileArchive,
   FileText,
   Loader2,
   RefreshCw,
+  Sparkles,
+  Star,
   Trash2,
   UploadCloud,
   XCircle,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import type { Job } from "@/types/database";
+import type { AnalysisReport, Job } from "@/types/database";
 import {
   DEFAULT_QUEUE_CONCURRENCY,
   MAX_BATCH_FILES,
@@ -35,6 +40,7 @@ import {
 import { runParseQueue } from "@/lib/upload/queue";
 import { CreateJobDialog } from "@/components/recruiter/CreateJobDialog";
 import { ResumeDetailSheet } from "@/components/resumes/ResumeDetailSheet";
+import { getScoreTone } from "@/components/resumes/ScoreBreakdownCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -55,6 +61,7 @@ type UploadItemStatus =
   | "uploading"
   | "queued"
   | "parsing"
+  | "scoring"
   | "completed"
   | "failed";
 
@@ -69,6 +76,8 @@ interface UploadItem {
   reason?: string;
   resumeId?: string;
   parsed?: ParsedResume;
+  report?: AnalysisReport;
+  embeddingWarning?: string;
   sourceZip?: string;
 }
 
@@ -79,6 +88,10 @@ interface ExistingJobResume {
   file_hash_sha256: string | null;
   processing_status: string;
   created_at: string;
+  report?: {
+    overall_ats_score: number | null;
+    is_auto_shortlisted: boolean;
+  } | null;
 }
 
 interface BulkUploadClientProps {
@@ -87,7 +100,13 @@ interface BulkUploadClientProps {
   defaultJobId?: string | null;
 }
 
-function StatusPill({ status, reason }: { status: UploadItemStatus; reason?: string }) {
+function StatusPill({
+  status,
+  reason,
+}: {
+  status: UploadItemStatus;
+  reason?: string;
+}) {
   switch (status) {
     case "ready":
       return <Badge variant="default">Ready</Badge>;
@@ -105,6 +124,13 @@ function StatusPill({ status, reason }: { status: UploadItemStatus; reason?: str
         <Badge variant="warning">
           <Loader2 className="h-3 w-3 animate-spin" />
           Parsing
+        </Badge>
+      );
+    case "scoring":
+      return (
+        <Badge variant="default">
+          <Sparkles className="h-3 w-3 animate-pulse" />
+          Scoring
         </Badge>
       );
     case "completed":
@@ -159,6 +185,9 @@ export function BulkUploadClient({
   const [loadingHashes, setLoadingHashes] = React.useState(false);
 
   const [items, setItems] = React.useState<UploadItem[]>([]);
+  const [expandedIds, setExpandedIds] = React.useState<Set<string>>(
+    () => new Set()
+  );
   const [zipSkipped, setZipSkipped] = React.useState<SkippedZipEntry[]>([]);
   const [isDragging, setIsDragging] = React.useState(false);
   const [preparing, setPreparing] = React.useState(false);
@@ -172,6 +201,15 @@ export function BulkUploadClient({
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
+  const toggleExpand = (localId: string) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(localId)) next.delete(localId);
+      else next.add(localId);
+      return next;
+    });
+  };
+
   const refreshExistingResumes = React.useCallback(async (jobId: string) => {
     if (!jobId) {
       setExistingHashes(new Set());
@@ -181,21 +219,42 @@ export function BulkUploadClient({
     setLoadingHashes(true);
     try {
       const supabase = createClient();
-      const { data, error } = await supabase
-        .from("resumes")
-        .select(
-          "id, file_name, file_size_bytes, file_hash_sha256, processing_status, created_at"
-        )
-        .eq("job_id", jobId)
-        .order("created_at", { ascending: false })
-        .limit(200);
+      const [resumesRes, reportsRes] = await Promise.all([
+        supabase
+          .from("resumes")
+          .select(
+            "id, file_name, file_size_bytes, file_hash_sha256, processing_status, created_at"
+          )
+          .eq("job_id", jobId)
+          .order("created_at", { ascending: false })
+          .limit(200),
+        supabase
+          .from("analysis_reports")
+          .select("resume_id, overall_ats_score, is_auto_shortlisted")
+          .eq("job_id", jobId),
+      ]);
 
-      if (error) {
-        throw new Error(error.message);
+      if (resumesRes.error) {
+        throw new Error(resumesRes.error.message);
       }
 
-      const rows = data ?? [];
+      const reportMap = new Map<
+        string,
+        { overall_ats_score: number | null; is_auto_shortlisted: boolean }
+      >();
+      for (const r of reportsRes.data ?? []) {
+        reportMap.set(r.resume_id, {
+          overall_ats_score: r.overall_ats_score,
+          is_auto_shortlisted: r.is_auto_shortlisted,
+        });
+      }
+
+      const rows = (resumesRes.data ?? []).map((row) => ({
+        ...row,
+        report: reportMap.get(row.id) ?? null,
+      }));
       setExistingResumes(rows);
+
       const hashes = new Set<string>();
       for (const row of rows) {
         if (row.file_hash_sha256) hashes.add(row.file_hash_sha256);
@@ -216,7 +275,6 @@ export function BulkUploadClient({
     void refreshExistingResumes(selectedJobId);
   }, [selectedJobId, refreshExistingResumes]);
 
-  // Re-evaluate duplicate status for pre-upload items when existingHashes changes.
   React.useEffect(() => {
     setItems((prev) => {
       if (prev.length === 0) return prev;
@@ -224,10 +282,7 @@ export function BulkUploadClient({
       let changed = false;
 
       const next = prev.map((item) => {
-        if (
-          item.status !== "ready" &&
-          item.status !== "duplicate"
-        ) {
+        if (item.status !== "ready" && item.status !== "duplicate") {
           return item;
         }
         if (!item.hash) return item;
@@ -284,11 +339,6 @@ export function BulkUploadClient({
         }
       }
 
-      if (skippedEntries.length > 0) {
-        setZipSkipped(skippedEntries);
-      }
-
-      // Enforce total pre-upload cap including already-staged items.
       const existingStagedCount = items.filter(
         (i) => i.status === "ready" || i.status === "duplicate"
       ).length;
@@ -416,7 +466,9 @@ export function BulkUploadClient({
 
     const readyItems = items.filter((i) => i.status === "ready");
     if (readyItems.length === 0) {
-      setBannerError("There are no valid, non-duplicate files ready to upload.");
+      setBannerError(
+        "There are no valid, non-duplicate files ready to upload."
+      );
       return;
     }
 
@@ -426,7 +478,6 @@ export function BulkUploadClient({
     try {
       const supabase = createClient();
 
-      // 1. Create batch_uploads record
       const { data: batch, error: batchError } = await supabase
         .from("batch_uploads")
         .insert({
@@ -448,7 +499,6 @@ export function BulkUploadClient({
 
       setBatchId(batch.id);
 
-      // 2. Upload files directly browser -> Supabase Storage (concurrency = 3)
       const queuedResumeIds: string[] = [];
       let uploadCursor = 0;
 
@@ -502,7 +552,6 @@ export function BulkUploadClient({
             .single();
 
           if (dbError || !inserted) {
-            // Clean up orphaned object if DB insert failed (e.g., race duplicate).
             await supabase.storage.from("resumes").remove([storagePath]);
 
             if (dbError?.code === "23505") {
@@ -536,7 +585,6 @@ export function BulkUploadClient({
         Array.from({ length: uploadWorkers }, () => uploadWorker())
       );
 
-      // Update batch total_files to match actually inserted rows if duplicates skipped.
       if (queuedResumeIds.length !== readyItems.length) {
         await supabase
           .from("batch_uploads")
@@ -551,15 +599,18 @@ export function BulkUploadClient({
         return;
       }
 
-      // 3. Launch 3-worker client parse queue calling POST /api/resumes/parse
+      // Chained 3-worker queue: Parse -> Score -> Complete
       await runParseQueue(queuedResumeIds, {
         concurrency: DEFAULT_QUEUE_CONCURRENCY,
         maxRetries: 2,
+        scoreWithJobId: selectedJobId,
         onItemStatus: (resumeId, update) => {
           updateItemByResumeId(resumeId, {
             status: update.status,
             reason: update.error,
             parsed: update.parsed,
+            report: update.report,
+            embeddingWarning: update.embeddingWarning,
           });
         },
       });
@@ -575,10 +626,8 @@ export function BulkUploadClient({
   }
 
   async function handleRetryFailed() {
-    const failedWithId = items.filter(
-      (i) => i.status === "failed" && Boolean(i.resumeId)
-    );
-    const ids = failedWithId
+    const ids = items
+      .filter((i) => i.status === "failed" && Boolean(i.resumeId))
       .map((i) => i.resumeId)
       .filter((id): id is string => Boolean(id));
 
@@ -593,11 +642,14 @@ export function BulkUploadClient({
       await runParseQueue(ids, {
         concurrency: DEFAULT_QUEUE_CONCURRENCY,
         maxRetries: 2,
+        scoreWithJobId: selectedJobId,
         onItemStatus: (resumeId, update) => {
           updateItemByResumeId(resumeId, {
             status: update.status,
             reason: update.error,
             parsed: update.parsed,
+            report: update.report,
+            embeddingWarning: update.embeddingWarning,
           });
         },
       });
@@ -607,10 +659,12 @@ export function BulkUploadClient({
     }
   }
 
-  // Computed metrics
   const readyCount = items.filter((i) => i.status === "ready").length;
   const duplicateCount = items.filter((i) => i.status === "duplicate").length;
   const completedCount = items.filter((i) => i.status === "completed").length;
+  const shortlistedInBatch = items.filter(
+    (i) => i.report?.is_auto_shortlisted
+  ).length;
   const failedParseCount = items.filter(
     (i) => i.status === "failed" && Boolean(i.resumeId)
   ).length;
@@ -622,7 +676,10 @@ export function BulkUploadClient({
   ).length;
   const inFlightCount = items.filter(
     (i) =>
-      i.status === "uploading" || i.status === "queued" || i.status === "parsing"
+      i.status === "uploading" ||
+      i.status === "queued" ||
+      i.status === "parsing" ||
+      i.status === "scoring"
   ).length;
 
   const pipelineTotal = completedCount + failedParseCount + inFlightCount;
@@ -636,11 +693,12 @@ export function BulkUploadClient({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
-            Bulk Upload (50+ Resumes)
+            Bulk Upload &amp; Hybrid Scoring
           </h2>
           <p className="mt-1 text-sm text-slate-600">
-            Direct browser-to-Supabase Storage uploads with client-side ZIP
-            unpacking, SHA-256 deduplication, and 3-worker structured parsing.
+            Direct Storage upload → Structured Parsing → Hybrid ATS Scoring
+            (deterministic + Gemini rubric + pgvector similarity) at 3x
+            concurrency.
           </p>
         </div>
 
@@ -668,43 +726,41 @@ export function BulkUploadClient({
       {/* Active Job Selector */}
       <Card>
         <CardContent className="p-5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex-1 space-y-1.5">
-              <label
-                htmlFor="active-job-select"
-                className="text-xs font-semibold uppercase tracking-wide text-slate-500"
+          <div className="flex-1 space-y-1.5">
+            <label
+              htmlFor="active-job-select"
+              className="text-xs font-semibold uppercase tracking-wide text-slate-500"
+            >
+              Target Job Requisition
+            </label>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <select
+                id="active-job-select"
+                value={selectedJobId}
+                onChange={(e) => setSelectedJobId(e.target.value)}
+                disabled={running}
+                className="h-10 w-full max-w-md rounded-lg border border-input bg-white px-3 text-sm text-slate-900 shadow-2xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20 disabled:opacity-60"
               >
-                Target Job Requisition
-              </label>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <select
-                  id="active-job-select"
-                  value={selectedJobId}
-                  onChange={(e) => setSelectedJobId(e.target.value)}
-                  disabled={running}
-                  className="h-10 w-full max-w-md rounded-lg border border-input bg-white px-3 text-sm text-slate-900 shadow-2xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20 disabled:opacity-60"
-                >
-                  {jobs.length === 0 ? (
-                    <option value="">No active jobs — create one first</option>
-                  ) : null}
-                  {jobs.map((job) => (
-                    <option key={job.id} value={job.id}>
-                      {job.title} ({job.status})
-                    </option>
-                  ))}
-                </select>
-                {loadingHashes ? (
-                  <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Syncing job hashes...
-                  </span>
-                ) : selectedJobId ? (
-                  <Badge variant="outline" className="font-mono text-[11px]">
-                    {existingHashes.size} existing hash
-                    {existingHashes.size === 1 ? "" : "es"} indexed
-                  </Badge>
+                {jobs.length === 0 ? (
+                  <option value="">No active jobs — create one first</option>
                 ) : null}
-              </div>
+                {jobs.map((job) => (
+                  <option key={job.id} value={job.id}>
+                    {job.title} (cutoff ≥ {job.auto_shortlist_cutoff})
+                  </option>
+                ))}
+              </select>
+              {loadingHashes ? (
+                <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Syncing job hashes...
+                </span>
+              ) : selectedJobId ? (
+                <Badge variant="outline" className="font-mono text-[11px]">
+                  {existingHashes.size} existing hash
+                  {existingHashes.size === 1 ? "" : "es"} indexed
+                </Badge>
+              ) : null}
             </div>
           </div>
         </CardContent>
@@ -759,8 +815,9 @@ export function BulkUploadClient({
             : "Drop 50+ PDF / DOCX resumes or a .ZIP archive here"}
         </h3>
         <p className="mt-1.5 text-sm text-slate-500">
-          Files upload directly from your browser to private Supabase Storage
-          (max 5 MB per file, up to {MAX_BATCH_FILES} files per batch).
+          Direct browser upload to private Supabase Storage (max 5 MB/file, up
+          to {MAX_BATCH_FILES} files), chained straight into parse + hybrid ATS
+          scoring.
         </p>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
@@ -783,23 +840,23 @@ export function BulkUploadClient({
             {running ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Processing Queue...
+                Parsing &amp; Scoring...
               </>
             ) : (
               <>
-                Start Upload &amp; Parse ({readyCount})
+                Upload, Parse &amp; Score ({readyCount})
               </>
             )}
           </Button>
         </div>
       </div>
 
-      {/* ZIP Skipped Notice */}
       {zipSkipped.length > 0 ? (
         <div className="rounded-xl border border-amber-200 bg-amber-50/75 p-4 text-xs text-amber-900">
           <p className="font-semibold">
-            {zipSkipped.length} archive entr{zipSkipped.length === 1 ? "y" : "ies"}{" "}
-            skipped during ZIP extraction
+            {zipSkipped.length} archive entr
+            {zipSkipped.length === 1 ? "y" : "ies"} skipped during ZIP
+            extraction
           </p>
           <ul className="mt-2 max-h-28 space-y-1 overflow-y-auto text-amber-800">
             {zipSkipped.slice(0, 20).map((entry, idx) => (
@@ -814,7 +871,7 @@ export function BulkUploadClient({
         </div>
       ) : null}
 
-      {/* Live Progress Header */}
+      {/* Live Progress Header + Results Table */}
       {items.length > 0 ? (
         <Card>
           <CardHeader className="pb-3">
@@ -833,7 +890,11 @@ export function BulkUploadClient({
                   <strong className="text-slate-900 tabular-nums">
                     {completedCount} / {pipelineTotal || readyCount}
                   </strong>{" "}
-                  · Duplicates Skipped:{" "}
+                  · Shortlisted:{" "}
+                  <strong className="text-emerald-700 tabular-nums">
+                    {shortlistedInBatch}
+                  </strong>{" "}
+                  · Duplicates:{" "}
                   <strong className="text-amber-700 tabular-nums">
                     {duplicateCount}
                   </strong>{" "}
@@ -873,6 +934,7 @@ export function BulkUploadClient({
                   disabled={running}
                   onClick={() => {
                     setItems([]);
+                    setExpandedIds(new Set());
                     setZipSkipped([]);
                     setBatchId(null);
                   }}
@@ -896,94 +958,265 @@ export function BulkUploadClient({
             />
 
             <div className="overflow-x-auto rounded-xl border border-border">
-              <table className="w-full min-w-[640px] text-left text-sm">
+              <table className="w-full min-w-[760px] text-left text-sm">
                 <thead className="border-b border-border bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                   <tr>
                     <th className="px-4 py-2.5 font-medium">File Name</th>
                     <th className="px-3 py-2.5 font-medium">Type</th>
                     <th className="px-3 py-2.5 font-medium">Size</th>
                     <th className="px-3 py-2.5 font-medium">Status</th>
+                    <th className="px-3 py-2.5 font-medium">ATS Score</th>
                     <th className="px-4 py-2.5 font-medium text-right">
                       Action
                     </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 bg-white">
-                  {items.map((item) => (
-                    <tr
-                      key={item.localId}
-                      className="hover:bg-slate-50/70 transition-colors"
-                    >
-                      <td className="px-4 py-2.5">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <FileText className="h-4 w-4 shrink-0 text-slate-400" />
-                          <div className="min-w-0">
-                            <p className="max-w-[260px] truncate font-medium text-slate-900">
-                              {item.fileName}
-                            </p>
-                            {item.reason ? (
-                              <p className="max-w-[320px] truncate text-[11px] text-slate-500">
-                                {item.reason}
-                              </p>
-                            ) : item.sourceZip ? (
-                              <p className="text-[11px] text-slate-400">
-                                From {item.sourceZip}
-                              </p>
-                            ) : null}
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-3 py-2.5">
-                        <Badge variant="outline" className="font-mono text-[10px]">
-                          {item.fileType}
-                        </Badge>
-                      </td>
-                      <td className="px-3 py-2.5 font-mono text-xs text-slate-600 tabular-nums">
-                        {formatBytes(item.fileSize)}
-                      </td>
-                      <td className="px-3 py-2.5">
-                        <StatusPill status={item.status} reason={item.reason} />
-                      </td>
-                      <td className="px-4 py-2.5 text-right">
-                        {item.resumeId &&
-                        (item.status === "completed" ||
-                          item.status === "failed") ? (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              setInspectResumeId(item.resumeId ?? null);
-                              setInspectOpen(true);
-                            }}
-                          >
-                            <Eye className="h-3.5 w-3.5" />
-                            Inspect
-                          </Button>
-                        ) : item.status === "ready" ||
-                          item.status === "duplicate" ||
-                          item.status === "too_large" ||
-                          item.status === "unsupported" ? (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            disabled={running}
-                            aria-label={`Remove ${item.fileName}`}
-                            onClick={() =>
-                              setItems((prev) =>
-                                prev.filter((x) => x.localId !== item.localId)
-                              )
-                            }
-                          >
-                            <Trash2 className="h-4 w-4 text-slate-400 hover:text-rose-600" />
-                          </Button>
-                        ) : (
-                          <span className="text-xs text-slate-400">—</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
+                  {items.map((item) => {
+                    const isExpanded = expandedIds.has(item.localId);
+                    const scoreVal = item.report?.overall_ats_score;
+                    const scoreTone =
+                      typeof scoreVal === "number"
+                        ? getScoreTone(scoreVal)
+                        : null;
+
+                    return (
+                      <React.Fragment key={item.localId}>
+                        <tr className="hover:bg-slate-50/70 transition-colors">
+                          <td className="px-4 py-2.5">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <FileText className="h-4 w-4 shrink-0 text-slate-400" />
+                              <div className="min-w-0">
+                                <p className="max-w-[230px] truncate font-medium text-slate-900">
+                                  {item.fileName}
+                                </p>
+                                {item.reason ? (
+                                  <p className="max-w-[280px] truncate text-[11px] text-slate-500">
+                                    {item.reason}
+                                  </p>
+                                ) : item.embeddingWarning ? (
+                                  <p className="max-w-[280px] truncate text-[11px] text-amber-600">
+                                    {item.embeddingWarning}
+                                  </p>
+                                ) : item.sourceZip ? (
+                                  <p className="text-[11px] text-slate-400">
+                                    From {item.sourceZip}
+                                  </p>
+                                ) : null}
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-3 py-2.5">
+                            <Badge
+                              variant="outline"
+                              className="font-mono text-[10px]"
+                            >
+                              {item.fileType}
+                            </Badge>
+                          </td>
+                          <td className="px-3 py-2.5 font-mono text-xs text-slate-600 tabular-nums">
+                            {formatBytes(item.fileSize)}
+                          </td>
+                          <td className="px-3 py-2.5">
+                            <StatusPill
+                              status={item.status}
+                              reason={item.reason}
+                            />
+                          </td>
+                          <td className="px-3 py-2.5">
+                            {typeof scoreVal === "number" && scoreTone ? (
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <Badge
+                                  variant={scoreTone.badgeVariant}
+                                  className="font-mono tabular-nums"
+                                >
+                                  {Math.round(scoreVal)} / 100
+                                </Badge>
+                                {item.report?.is_auto_shortlisted ? (
+                                  <Badge
+                                    variant="success"
+                                    className="text-[10px]"
+                                  >
+                                    <Star className="h-2.5 w-2.5 fill-emerald-600" />
+                                    Shortlisted
+                                  </Badge>
+                                ) : null}
+                              </div>
+                            ) : (
+                              <span className="text-xs text-slate-400">—</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-2.5 text-right">
+                            <div className="inline-flex items-center gap-1.5">
+                              {item.report ? (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => toggleExpand(item.localId)}
+                                >
+                                  {isExpanded ? (
+                                    <ChevronUp className="h-3.5 w-3.5" />
+                                  ) : (
+                                    <ChevronDown className="h-3.5 w-3.5" />
+                                  )}
+                                  Summary
+                                </Button>
+                              ) : null}
+                              {item.resumeId &&
+                              (item.status === "completed" ||
+                                item.status === "failed") ? (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    setInspectResumeId(item.resumeId ?? null);
+                                    setInspectOpen(true);
+                                  }}
+                                >
+                                  <Eye className="h-3.5 w-3.5" />
+                                  Inspect
+                                </Button>
+                              ) : item.status === "ready" ||
+                                item.status === "duplicate" ||
+                                item.status === "too_large" ||
+                                item.status === "unsupported" ? (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  disabled={running}
+                                  aria-label={`Remove ${item.fileName}`}
+                                  onClick={() =>
+                                    setItems((prev) =>
+                                      prev.filter(
+                                        (x) => x.localId !== item.localId
+                                      )
+                                    )
+                                  }
+                                >
+                                  <Trash2 className="h-4 w-4 text-slate-400 hover:text-rose-600" />
+                                </Button>
+                              ) : (
+                                <span className="text-xs text-slate-400">
+                                  —
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+
+                        {/* Expandable Quick Breakdown Row */}
+                        {isExpanded && item.report ? (
+                          <tr className="bg-slate-50/80">
+                            <td colSpan={6} className="px-5 py-4">
+                              <div className="space-y-3 text-xs">
+                                {item.report.ai_summary ? (
+                                  <p className="leading-relaxed text-slate-700">
+                                    <strong className="text-slate-900">
+                                      AI Summary:
+                                    </strong>{" "}
+                                    {item.report.ai_summary}
+                                  </p>
+                                ) : null}
+                                <div className="grid gap-3 md:grid-cols-2">
+                                  <div>
+                                    <p className="mb-1.5 font-semibold text-emerald-800">
+                                      Matched Skills (
+                                      {item.report.matched_skills.length})
+                                    </p>
+                                    <div className="flex flex-wrap gap-1">
+                                      {item.report.matched_skills.length > 0 ? (
+                                        item.report.matched_skills.map((s) => (
+                                          <Badge
+                                            key={s}
+                                            variant="success"
+                                            className="text-[10px]"
+                                          >
+                                            {s}
+                                          </Badge>
+                                        ))
+                                      ) : (
+                                        <span className="text-slate-400">
+                                          None
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <p className="mb-1.5 font-semibold text-rose-800">
+                                      Missing Skills (
+                                      {item.report.missing_skills.length})
+                                    </p>
+                                    <div className="flex flex-wrap gap-1">
+                                      {item.report.missing_skills.length > 0 ? (
+                                        item.report.missing_skills.map((s) => (
+                                          <Badge
+                                            key={s}
+                                            variant="destructive"
+                                            className="text-[10px]"
+                                          >
+                                            {s}
+                                          </Badge>
+                                        ))
+                                      ) : (
+                                        <span className="text-slate-400">
+                                          None
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="grid gap-3 md:grid-cols-2">
+                                  <div>
+                                    <p className="mb-1 font-semibold text-slate-800">
+                                      Strengths
+                                    </p>
+                                    <ul className="space-y-1 text-slate-600">
+                                      {item.report.strengths.map((st, idx) => (
+                                        <li
+                                          key={idx}
+                                          className="flex items-start gap-1.5"
+                                        >
+                                          <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-emerald-600" />
+                                          <span>{st}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                  <div>
+                                    <p className="mb-1 font-semibold text-slate-800">
+                                      Red Flags
+                                    </p>
+                                    {item.report.red_flags.length > 0 ? (
+                                      <ul className="space-y-1 text-slate-600">
+                                        {item.report.red_flags.map(
+                                          (rf, idx) => (
+                                            <li
+                                              key={idx}
+                                              className="flex items-start gap-1.5"
+                                            >
+                                              <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-rose-500" />
+                                              <span>{rf}</span>
+                                            </li>
+                                          )
+                                        )}
+                                      </ul>
+                                    ) : (
+                                      <p className="text-emerald-700">
+                                        No major red flags flagged.
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        ) : null}
+                      </React.Fragment>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -999,67 +1232,87 @@ export function BulkUploadClient({
               Previously Uploaded for This Job ({existingResumes.length})
             </CardTitle>
             <CardDescription>
-              Inspect any parsed resume or verify deduplication hashes stored in{" "}
-              <code className="font-mono text-xs">public.resumes</code>.
+              Inspect any parsed resume and its stored hybrid ATS score.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto rounded-xl border border-border">
-              <table className="w-full min-w-[540px] text-left text-sm">
+              <table className="w-full min-w-[640px] text-left text-sm">
                 <thead className="border-b border-border bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                   <tr>
                     <th className="px-4 py-2 font-medium">File</th>
                     <th className="px-3 py-2 font-medium">Size</th>
-                    <th className="px-3 py-2 font-medium">SHA-256</th>
                     <th className="px-3 py-2 font-medium">Status</th>
+                    <th className="px-3 py-2 font-medium">ATS Score</th>
                     <th className="px-4 py-2 font-medium text-right">View</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 bg-white">
-                  {existingResumes.slice(0, 50).map((row) => (
-                    <tr key={row.id} className="hover:bg-slate-50/70">
-                      <td className="px-4 py-2 font-medium text-slate-800">
-                        <span className="block max-w-[240px] truncate">
-                          {row.file_name}
-                        </span>
-                      </td>
-                      <td className="px-3 py-2 font-mono text-xs text-slate-500">
-                        {formatBytes(row.file_size_bytes)}
-                      </td>
-                      <td className="px-3 py-2 font-mono text-[11px] text-slate-400">
-                        {row.file_hash_sha256
-                          ? `${row.file_hash_sha256.slice(0, 12)}…`
-                          : "—"}
-                      </td>
-                      <td className="px-3 py-2">
-                        <Badge
-                          variant={
-                            row.processing_status === "completed"
-                              ? "success"
-                              : row.processing_status === "failed"
-                                ? "destructive"
-                                : "secondary"
-                          }
-                        >
-                          {row.processing_status}
-                        </Badge>
-                      </td>
-                      <td className="px-4 py-2 text-right">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setInspectResumeId(row.id);
-                            setInspectOpen(true);
-                          }}
-                        >
-                          <Eye className="h-3.5 w-3.5" />
-                          Inspect
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
+                  {existingResumes.slice(0, 50).map((row) => {
+                    const score = row.report?.overall_ats_score;
+                    const tone =
+                      typeof score === "number" ? getScoreTone(score) : null;
+                    return (
+                      <tr key={row.id} className="hover:bg-slate-50/70">
+                        <td className="px-4 py-2 font-medium text-slate-800">
+                          <span className="block max-w-[240px] truncate">
+                            {row.file_name}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2 font-mono text-xs text-slate-500">
+                          {formatBytes(row.file_size_bytes)}
+                        </td>
+                        <td className="px-3 py-2">
+                          <Badge
+                            variant={
+                              row.processing_status === "completed"
+                                ? "success"
+                                : row.processing_status === "failed"
+                                  ? "destructive"
+                                  : "secondary"
+                            }
+                          >
+                            {row.processing_status}
+                          </Badge>
+                        </td>
+                        <td className="px-3 py-2">
+                          {typeof score === "number" && tone ? (
+                            <div className="flex items-center gap-1.5">
+                              <Badge
+                                variant={tone.badgeVariant}
+                                className="font-mono text-[11px] tabular-nums"
+                              >
+                                {Math.round(score)}
+                              </Badge>
+                              {row.report?.is_auto_shortlisted ? (
+                                <Badge variant="success" className="text-[10px]">
+                                  Shortlisted
+                                </Badge>
+                              ) : null}
+                            </div>
+                          ) : (
+                            <span className="text-xs text-slate-400">
+                              Unscored
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-2 text-right">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setInspectResumeId(row.id);
+                              setInspectOpen(true);
+                            }}
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                            Inspect
+                          </Button>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

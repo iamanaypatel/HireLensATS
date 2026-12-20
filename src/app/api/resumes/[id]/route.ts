@@ -58,6 +58,15 @@ export async function GET(
     );
   }
 
+  // Load latest analysis_report for this resume (if scored).
+  const { data: report } = await supabase
+    .from("analysis_reports")
+    .select("*")
+    .eq("resume_id", resume.id)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
   let signedUrl: string | null = null;
   try {
     const admin = createAdminClient();
@@ -76,6 +85,7 @@ export async function GET(
   return NextResponse.json(
     {
       resume,
+      report: report ?? null,
       signedUrl,
     },
     { status: 200 }
